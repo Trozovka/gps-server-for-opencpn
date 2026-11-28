@@ -2,9 +2,6 @@ package com.trozovka.gpsserver.core.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.TopAppBarDefaults
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,7 +39,6 @@ import com.trozovka.gpsserver.core.settings.AppPreferences
 
 private const val MIN_PORT = 1024
 private const val MAX_PORT = 65535
-private const val GITHUB_URL = "https://github.com/Trozovka"
 
 private fun sessionLength(millis: Long): String {
     val minutes = millis / 60_000
@@ -151,15 +147,7 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 8.dp),
             )
-            Text("Developed by Trozovka", style = MaterialTheme.typography.bodyMedium)
-            Text(
-                GITHUB_URL,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL)))
-                },
-            )
+            Text("Developed by John Winsome Munar, Master Mariner", style = MaterialTheme.typography.bodyMedium)
             Text(
                 "This app is a backup/testing GNSS source, not a certified primary navigation " +
                     "input. Don't rely on it as your only means of position-fixing underway.",
