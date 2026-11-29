@@ -37,7 +37,7 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea
 1. Download the APK from **[GitHub Releases](https://github.com/Trozovka/gps-server-for-opencpn-free/releases)**
    or **[Gumroad](https://trozovka.gumroad.com/l/opencpn-gps-server-free)** (free).
 2. Open the file on the phone. Android asks you to allow installs from this source the first time. That is
-   normal, because the app is not on Google Play.
+   normal, because this download is not from Google Play.
 
 ## How to use it with OpenCPN
 
