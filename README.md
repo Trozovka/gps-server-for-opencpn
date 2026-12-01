@@ -2,6 +2,10 @@
 
 Formerly "OpenCPN GPS Server Free". An independent app for use with OpenCPN, not made by the OpenCPN project.
 
+**Your phone as the GPS for OpenCPN.** This phone sends its GPS position to OpenCPN on your laptop over Wi-Fi. The ship shows on the chart as if a GPS were plugged in. No cable, no internet.
+
+**Why it matters.** A laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture of where the ship is: a cross-check beside the ECDIS, and a way to practise chart work with OpenCPN.
+
 Use your Android phone as the GPS for OpenCPN on your laptop, over Wi-Fi. No USB GPS puck needed.
 
 The phone sends its position to the laptop. OpenCPN shows your ship on the chart as if a GPS were plugged in.
