@@ -7,9 +7,6 @@ Use your Android phone as the GPS for OpenCPN on your laptop, over Wi-Fi. No USB
 The phone sends its position to the laptop. OpenCPN shows your ship on the chart as if a GPS were plugged in.
 The phone shows no chart; it only passes the position to the laptop.
 
-**Backup and practice use only.** This is not a certified navigation input and not a type-approved ECDIS
-sensor. Never use it as your only way of fixing the ship's position.
-
 Free version: everything works, but each session lasts 2 hours and you can start another one any time.
 [GPS Server for OpenCPN (Pro)](#pro-version) runs without a time limit.
 
@@ -108,3 +105,5 @@ The server must keep sending fixes while the phone screen is locked at the helm.
 MIT - see [LICENSE](LICENSE) for the full text.
 
 Copyright (c) 2026 John Winsome Munar. Original Author: John Winsome Munar. All derivative works must retain the [NOTICE](NOTICE) file's attribution. Not a fork of, or derived from, any other project's source.
+
+<sub>Note: A backup and practice GPS source. Not a certified navigation input; do not make it your only means of fixing the position. An independent app, not made by the OpenCPN project.</sub>

@@ -148,11 +148,12 @@ fun SettingsScreen(
                 modifier = Modifier.padding(top = 8.dp),
             )
             Text("Developed by John Winsome Munar, Master Mariner", style = MaterialTheme.typography.bodyMedium)
+            // The one place the app carries this note.
             Text(
-                "This app is a backup/testing GNSS source, not a certified primary navigation " +
-                    "input. Don't rely on it as your only means of position-fixing underway.",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 8.dp),
+                "A backup and practice GPS source. Not a certified navigation input; do not make it your only means of fixing the position.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp),
             )
         }
     }

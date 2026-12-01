@@ -158,12 +158,22 @@ fun MainScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
+            // First thing on the screen: what the app is and how to use it, in plain words.
+            // Hidden while running so the live figures have the room.
+            if (!isRunning) {
+                Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Your phone as the GPS for OpenCPN", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    Text(
+                        "This phone sends its GPS position to OpenCPN on your laptop over Wi-Fi. " +
+                            "The ship shows on the chart as if a GPS were plugged in. No cable, no internet.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text("1. Put the phone and the laptop on the same Wi-Fi. The phone's own hotspot works.", style = MaterialTheme.typography.bodyMedium)
+                    Text("2. Tap Start.", style = MaterialTheme.typography.bodyMedium)
+                    Text("3. In OpenCPN: Options > Connections > Add Connection > Network, TCP. Type the address and port shown below.", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
             Text(tierName, style = MaterialTheme.typography.labelMedium)
-            Text(
-                "Backup/testing GNSS source -- not a certified primary navigation input",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
             Button(
                 onClick = {
                     if (isRunning) {

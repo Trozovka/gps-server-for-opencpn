@@ -5,8 +5,6 @@ The phone sends its position, speed and course to OpenCPN once per second, also 
 
 Free version: everything works, but each session lasts 2 hours and you can start another one any time. GPS Server for OpenCPN (Pro) has no time limit.
 
-Backup and practice use only. This is not a certified navigation input. Never use it as your only way of fixing the ship's position.
-
 How to connect
 1. Open the app, allow location and the battery exemption, tap Start, note the IP address.
 2. OpenCPN: Options > Connections > Add Connection > Network, TCP, the phone's IP, port 10110, tick Receive Input.
@@ -17,3 +15,5 @@ Requires Android 8.0 or newer. Coming soon to Google Play; until then you instal
 For coders: open source (MIT), github.com/Trozovka/gps-server-for-opencpn-free
 
 Made by John Winsome Munar, Master Mariner.
+
+Note: A backup and practice GPS source. Not a certified navigation input; do not make it your only means of fixing the position. An independent app, not made by the OpenCPN project.
