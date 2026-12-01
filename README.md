@@ -13,17 +13,21 @@ sensor. Never use it as your only way of fixing the ship's position.
 Free version: everything works, but each session lasts 2 hours and you can start another one any time.
 [GPS Server for OpenCPN (Pro)](#pro-version) runs without a time limit.
 
-Made by **[Trozovka](https://github.com/Trozovka) (John Winsome Munar)**, Master Mariner.
+Made by **John Winsome Munar**, Master Mariner ([github.com/Trozovka](https://github.com/Trozovka)).
 
 Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea, laptop navigation, backup GPS.
 
-## Screenshots
+---
+
+## For seafarers
+
+### Screenshots
 
 | Idle | Running, connected | Settings / About |
 |---|---|---|
 | ![Idle](gumroad-assets/01_free_main_stopped.png) | ![Running](gumroad-assets/02_free_main_running.png) | ![Settings](gumroad-assets/03_free_settings_about.png) |
 
-## What it does
+### What it does
 
 - Sends your position, speed and course to OpenCPN once per second.
 - Keeps working with the phone screen locked (after you allow the battery exemption).
@@ -32,14 +36,14 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea
 - Several laptops can use the same phone at once.
 - Metric or imperial display.
 
-## Install (no building needed)
+### Install (no building needed)
 
 1. Download the APK from **[GitHub Releases](https://github.com/Trozovka/gps-server-for-opencpn-free/releases)**
    or **[Gumroad](https://trozovka.gumroad.com/l/opencpn-gps-server-free)** (free).
 2. Open the file on the phone. Android asks you to allow installs from this source the first time. That is
    normal, because this download is not from Google Play.
 
-## How to use it with OpenCPN
+### How to use it with OpenCPN
 
 1. Open the app. Allow the location permissions, and allow the battery exemption when asked. This keeps it
    running with the screen off.
@@ -51,7 +55,7 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea
 
 The phone and laptop must be on the same network (ship Wi-Fi, or the laptop on the phone's hotspot).
 
-## Pro version
+### Pro version
 
 **GPS Server for OpenCPN (Pro)** has no time limit: run it for the whole passage.
 Price and download: **[trozovka.gumroad.com/l/opencpn-gps-server-pro](https://trozovka.gumroad.com/l/opencpn-gps-server-pro)**.
