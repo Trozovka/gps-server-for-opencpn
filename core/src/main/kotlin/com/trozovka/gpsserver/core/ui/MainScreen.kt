@@ -168,6 +168,11 @@ fun MainScreen(
                             "The ship shows on the chart as if a GPS were plugged in. No cable, no internet.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                    Text(
+                        "Why: a laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture " +
+                            "of where the ship is, and a way to practise chart work with OpenCPN.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                     Text("1. Put the phone and the laptop on the same Wi-Fi. The phone's own hotspot works.", style = MaterialTheme.typography.bodyMedium)
                     Text("2. Tap Start.", style = MaterialTheme.typography.bodyMedium)
                     Text("3. In OpenCPN: Options > Connections > Add Connection > Network, TCP. Type the address and port shown below.", style = MaterialTheme.typography.bodyMedium)
