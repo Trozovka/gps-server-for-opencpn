@@ -14,7 +14,7 @@ The phone shows no chart; it only passes the position to the laptop.
 Free version: everything works, but each session lasts 2 hours and you can start another one any time.
 [GPS Server for OpenCPN (Pro)](#pro-version) runs without a time limit.
 
-Made by **John Winsome Munar**, Master Mariner ([github.com/Trozovka](https://github.com/Trozovka)).
+Made by **John Winsome Munar**, Master Mariner ([captainmunar.com](https://captainmunar.com) · [GitHub](https://github.com/Trozovka)).
 
 Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea, laptop navigation, backup GPS.
 

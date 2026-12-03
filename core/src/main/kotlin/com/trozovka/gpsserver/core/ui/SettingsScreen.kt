@@ -148,6 +148,8 @@ fun SettingsScreen(
                 modifier = Modifier.padding(top = 8.dp),
             )
             Text("Developed by John Winsome Munar, Master Mariner", style = MaterialTheme.typography.bodyMedium)
+            Text("Website: captainmunar.com", style = MaterialTheme.typography.bodyMedium)
+            Text("GitHub: github.com/Trozovka", style = MaterialTheme.typography.bodyMedium)
             // The one place the app carries this note.
             Text(
                 "A backup and practice GPS source. Not a certified navigation input; do not make it your only means of fixing the position.",
