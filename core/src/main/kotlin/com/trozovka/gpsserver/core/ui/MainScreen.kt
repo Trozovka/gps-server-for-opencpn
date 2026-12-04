@@ -11,6 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -151,13 +156,7 @@ fun MainScreen(
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-        ) {
+        val intro: @Composable () -> Unit = {
             // First thing on the screen: what the app is and how to use it, in plain words.
             // Hidden while running so the live figures have the room.
             if (!isRunning) {
@@ -178,6 +177,8 @@ fun MainScreen(
                     Text("3. In OpenCPN: Options > Connections > Add Connection > Network, TCP. Type the address and port shown below.", style = MaterialTheme.typography.bodyMedium)
                 }
             }
+        }
+        val controls: @Composable () -> Unit = {
             Text(tierName, style = MaterialTheme.typography.labelMedium)
             Button(
                 onClick = {
@@ -229,6 +230,8 @@ fun MainScreen(
                 Text("Port: ${connectedClient?.port ?: "--"}")
             }
 
+        }
+        val figures: @Composable () -> Unit = {
             TelemetryPanel(
                 snapshot = TelemetrySnapshot(
                     fix = latestFix,
@@ -242,6 +245,31 @@ fun MainScreen(
                 onToggleDebugLog = { debugLogExpanded = !debugLogExpanded },
                 debugLog = debugLog,
             )
+        }
+        val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+        val side = Modifier.padding(padding).windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+        if (cfg.screenWidthDp > cfg.screenHeightDp && cfg.screenWidthDp >= 560) {
+            // Phone held sideways: two halves, so the Start button and the figures show without scrolling.
+            Row(modifier = side.fillMaxSize()) {
+                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp)) {
+                    if (!isRunning) intro() else controls()
+                }
+                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 12.dp, end = 16.dp, bottom = 12.dp)) {
+                    if (!isRunning) controls()
+                    figures()
+                }
+            }
+        } else {
+            Column(
+                modifier = side
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+            ) {
+                intro()
+                controls()
+                figures()
+            }
         }
     }
 
