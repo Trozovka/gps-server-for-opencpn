@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 rootProject.name = "opencpn-gps-server-lite"
 include(":app")
 include(":core")
+include(":play")

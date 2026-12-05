@@ -1,8 +1,8 @@
 package com.trozovka.gpsserver.core.entitlement
 
 /**
- * Service-locator swapped in by each :app's Application class at startup, so :core's UI
- * and service never link against Gumroad or know which tier they're running under.
+ * Service-locator set by each app module's Application class at startup, so :core's UI
+ * and service never link against Google Play Billing or know which tier they're running under.
  */
 object EntitlementHost {
     private var manager: EntitlementManager = FreeEntitlementManager()

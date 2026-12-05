@@ -5,9 +5,9 @@ plugins {
 }
 
 // Shared core: NMEA generation, the TCP server/foreground service, and all
-// Compose UI. Free-vs-paid is a single EntitlementManager implementation
-// swapped in by whichever :app module hosts this, not a fork -- the Pro
-// repo depends on this module rather than copying it.
+// Compose UI. Free or Pro is a single EntitlementManager implementation
+// set by whichever app module hosts this (:play or :app); both depend on
+// this module rather than copying it.
 android {
     namespace = "com.trozovka.gpsserver.core"
     compileSdk = 36

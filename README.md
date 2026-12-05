@@ -1,22 +1,21 @@
-# GPS Server for OpenCPN (Free)
+# GPS Server for OpenCPN
 
-Formerly "OpenCPN GPS Server Free". An independent app for use with OpenCPN, not made by the OpenCPN project.
+An independent app for use with OpenCPN, not made by the OpenCPN project. Formerly "OpenCPN GPS Server Free".
 
 **Your phone as the GPS for OpenCPN.** This phone sends its GPS position to OpenCPN on your laptop over Wi-Fi. The ship shows on the chart as if a GPS were plugged in. No cable, no internet.
 
 **Why it matters.** A laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture of where the ship is: a cross-check beside the ECDIS, and a way to practise chart work with OpenCPN.
+
+One app, open source (GPLv3). Free with 2-hour sessions, and you can start another session any time. A one-time Pro unlock inside the app removes the time limit.
 
 Use your Android phone as the GPS for OpenCPN on your laptop, over Wi-Fi. No USB GPS puck needed.
 
 The phone sends its position to the laptop. OpenCPN shows your ship on the chart as if a GPS were plugged in.
 The phone shows no chart; it only passes the position to the laptop.
 
-Free version: everything works, but each session lasts 2 hours and you can start another one any time.
-[GPS Server for OpenCPN (Pro)](#pro-version) runs without a time limit.
-
 Made by **John Winsome Munar**, Master Mariner ([captainmunar.com](https://captainmunar.com) · [GitHub](https://github.com/Trozovka)).
 
-Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea, laptop navigation, backup GPS.
+Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea, laptop navigation, backup GPS, open source, GPLv3.
 
 ---
 
@@ -26,27 +25,30 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea
 
 | Idle | Running, connected | Settings / About |
 |---|---|---|
-| ![Idle](gumroad-assets/01_free_main_stopped.png) | ![Running](gumroad-assets/02_free_main_running.png) | ![Settings](gumroad-assets/03_free_settings_about.png) |
+| ![Idle](screenshots/01_main_stopped.png) | ![Running](screenshots/02_main_running.png) | ![Settings](screenshots/03_settings_about.png) |
 
 ### What it does
 
 - Sends your position, speed and course to OpenCPN once per second.
-- Keeps working with the phone screen locked (after you allow the battery exemption).
+- Keeps working with the phone screen locked (the direct download asks you to allow a battery exemption for this).
 - Shows GPS status, position, speed, heading and how many messages were sent.
 - Works on Wi-Fi, phone hotspot or USB tether, and follows a new IP address by itself.
 - Several laptops can use the same phone at once.
 - Metric or imperial display.
+- Free: every function works, each session lasts 2 hours, and you press Start for another one. Pro unlock (one-time, inside the app): no time limit, run it for the whole passage.
 
-### Install (no building needed)
+### Get the app
 
-1. Download the APK from **[GitHub Releases](https://github.com/Trozovka/gps-server-for-opencpn-free/releases)**
-   or **[Gumroad](https://trozovka.gumroad.com/l/opencpn-gps-server-free)** (free).
-2. Open the file on the phone. Android asks you to allow installs from this source the first time. That is
-   normal, because this download is not from Google Play.
+- **Google Play:** the app is in closed testing now and opens to everyone when Google approves it. The link will be put here and on [captainmunar.com](https://captainmunar.com).
+- **Direct download, for phones without Google Play:** the APK is on
+  **[GitHub Releases](https://github.com/Trozovka/gps-server-for-opencpn-free/releases)**, also reached from
+  [captainmunar.com](https://captainmunar.com). Android asks you to allow installs from this source the first
+  time. That is normal for a download outside Google Play. The Pro unlock is bought through Google Play, so the
+  direct download has the free features: every function, in 2-hour sessions.
 
 ### How to use it with OpenCPN
 
-1. Open the app. Allow the location permissions, and allow the battery exemption when asked. This keeps it
+1. Open the app. Allow the location permissions, and allow the battery exemption if the app asks for it. This keeps it
    running with the screen off.
 2. Tap **Start**. Note the phone's IP address shown in the app.
 3. On the laptop, in OpenCPN: **Options -> Connections -> Add Connection**.
@@ -56,11 +58,7 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea
 
 The phone and laptop must be on the same network (ship Wi-Fi, or the laptop on the phone's hotspot).
 
-### Pro version
-
-**GPS Server for OpenCPN (Pro)** has no time limit: run it for the whole passage.
-Price and download: **[trozovka.gumroad.com/l/opencpn-gps-server-pro](https://trozovka.gumroad.com/l/opencpn-gps-server-pro)**.
-The Pro source is private. This repo has the full source of the free version under the MIT license.
+Questions or a fault to report: hello@captainmunar.com.
 
 ---
 
@@ -76,7 +74,8 @@ checksums) from a TCP server socket. OpenCPN connects as a Network -> TCP client
 - Server listens on all interfaces; multi-client (each client handled separately); unresponsive clients dropped after about 15 s.
 - Telemetry includes fix-to-wire latency (red above 500 ms).
 - NMEA output always uses NMEA-native units, whatever the display setting (that is what OpenCPN expects).
-- Free sessions stop after 2 hours (counted from the first position) with an upgrade prompt.
+- Free sessions stop after 2 hours (counted from the first position) with a message. With the Pro unlock there is no limit.
+- The Pro unlock is remembered on the phone, so it keeps working offline at sea.
 
 ### Build from source
 
@@ -86,28 +85,49 @@ Requires JDK 17 and the Android SDK (the Gradle wrapper handles the rest).
 git clone https://github.com/Trozovka/gps-server-for-opencpn-free.git
 cd gps-server-for-opencpn-free
 echo "sdk.dir=/path/to/your/android-sdk" > local.properties
-./gradlew assembleDebug
+./gradlew test                 # run the unit tests
+./gradlew :play:assembleDebug  # the Google Play build, play/build/outputs/apk/debug/
+./gradlew :app:assembleDebug   # the direct-download build, app/build/outputs/apk/debug/
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
+
+A build you make yourself is signed with your own key, so Google Play Billing will not answer it and Pro
+cannot be bought in it; see the licence note below.
 
 ### Tech stack
 
 - Kotlin + Jetpack Compose, MVVM.
-- Gradle multi-module: `:core` (service, NMEA formatting, UI, shared with Pro) + `:app` (thin Free launcher).
-  Internal package names still say `lite`; they are kept so existing installs keep updating.
+- Three Gradle modules: `:core` (all shared logic and the screens: service, NMEA formatting, UI),
+  `:play` (the Google Play build, with the Pro unlock through Google Play Billing) and `:app` (the
+  direct-download build, without billing). Internal package names still say `lite`; they are kept so
+  existing installs keep updating.
 - minSdk 26, target latest stable Android API.
 - Not a fork. Existing GPS-relay apps (e.g. [gpsdRelay](https://github.com/project-kaat/gpsdRelay)) were looked
   at, but they connect to a gpsd server instead of hosting a TCP server, so nothing was reused.
 
 ### Why background location
 
-The server must keep sending fixes while the phone screen is locked at the helm. That needs
-`ACCESS_BACKGROUND_LOCATION`, a foreground service and a partial wake lock while the server runs.
+The server must keep sending fixes while the phone screen is locked at the helm. The direct-download build
+asks for `ACCESS_BACKGROUND_LOCATION` and the battery exemption for this, with a foreground service and a
+partial wake lock while the server runs. The Google Play build runs the same foreground service, started by
+you and shown in the notification bar, and asks for neither of the two.
 
-## License
+## Licence
 
-MIT - see [LICENSE](LICENSE) for the full text.
+GNU General Public License, version 3. See [LICENSE](LICENSE) for the full text.
 
-Copyright (c) 2026 John Winsome Munar. Original Author: John Winsome Munar. All derivative works must retain the [NOTICE](NOTICE) file's attribution. Not a fork of, or derived from, any other project's source.
+```
+Copyright (c) 2026 John Winsome Munar
+```
+
+In plain words: you may read, build, change and share this code. If you pass on or publish a changed version,
+you must publish your source code under the same licence and keep the copyright notice above.
+
+Versions released before 6 December 2026 were under the MIT licence, and those copies stay under it.
+
+**Name and icon.** The licence covers the code. The name "GPS Server for OpenCPN" and the app icon are not part of it.
+A changed version must use its own name and its own icon, so users can tell it from the original.
+
+Not a fork of, or derived from, any other project's source. See also the [NOTICE](NOTICE) file.
 
 <sub>Note: A backup and practice GPS source. Not a certified navigation input; do not make it your only means of fixing the position. An independent app, not made by the OpenCPN project.</sub>
