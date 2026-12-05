@@ -266,8 +266,12 @@ fun MainScreen(
         if (cfg.screenWidthDp > cfg.screenHeightDp && cfg.screenWidthDp >= 560) {
             // Phone held sideways: two halves, so the Start button and the figures show without scrolling.
             Row(modifier = side.fillMaxSize()) {
-                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp)) {
-                    if (!isRunning) intro() else controls()
+                androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.weight(1f)) {
+                    val room = maxHeight - 24.dp
+                    Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp)) {
+                        // The drawing shows only when it fits without scrolling.
+                        if (!isRunning) DrawingIfRoom(room) { intro() } else controls()
+                    }
                 }
                 Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 12.dp, end = 16.dp, bottom = 12.dp)) {
                     if (!isRunning) controls()
@@ -281,6 +285,8 @@ fun MainScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
             ) {
+                // The drawing goes with the intro: hidden while running, and on a very short screen.
+                if (!isRunning && cfg.screenHeightDp >= 620) MainDrawing()
                 intro()
                 controls()
                 figures()
