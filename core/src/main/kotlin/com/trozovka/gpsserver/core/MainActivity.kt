@@ -65,12 +65,18 @@ class MainActivity : ComponentActivity() {
         setContent {
             TrozovkaTheme {
                 var showSettings by remember { mutableStateOf(false) }
+                // How to use opens from the first page and from Settings, and goes back to where it came from.
+                var showHowTo by remember { mutableStateOf(false) }
                 BackHandler(enabled = showSettings) { showSettings = false }
-                if (showSettings) {
+                BackHandler(enabled = showHowTo) { showHowTo = false }
+                if (showHowTo) {
+                    com.trozovka.gpsserver.core.ui.HowToScreen(preferences = preferences, onBack = { showHowTo = false })
+                } else if (showSettings) {
                     SettingsScreen(
                         preferences = preferences,
                         onBack = { showSettings = false },
                         onAllowBackground = if (canAskForBackgroundRunning()) ::openBatteryScreen else null,
+                        onOpenHowTo = { showHowTo = true },
                     )
                 } else {
                     MainScreen(
@@ -78,6 +84,7 @@ class MainActivity : ComponentActivity() {
                         onStartRequested = ::beginStartFlow,
                         onStopRequested = ::stopServer,
                         onOpenSettings = { showSettings = true },
+                        onOpenHowTo = { showHowTo = true },
                     )
                 }
             }

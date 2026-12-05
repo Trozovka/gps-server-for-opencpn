@@ -61,6 +61,7 @@ fun MainScreen(
     onStartRequested: () -> Unit = {},
     onStopRequested: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onOpenHowTo: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val appLabel = remember { context.applicationInfo.loadLabel(context.packageManager).toString() }
@@ -160,44 +161,41 @@ fun MainScreen(
         },
     ) { padding ->
         val intro: @Composable () -> Unit = {
-            // First thing on the screen: what the app is and how to use it, in plain words.
+            // First thing on the screen: what the app is, in one sentence. The rest is in How to use.
             // Hidden while running so the live figures have the room.
             if (!isRunning) {
                 Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Your phone as the GPS for OpenCPN", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Text(
-                        "This phone sends its GPS position to OpenCPN on your laptop over Wi-Fi. " +
-                            "The ship shows on the chart as if a GPS were plugged in. No cable, no internet.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        "Why: a laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture " +
-                            "of where the ship is, and a way to practise chart work with OpenCPN.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text("1. Put the phone and the laptop on the same Wi-Fi. The phone's own hotspot works.", style = MaterialTheme.typography.bodyMedium)
-                    Text("2. Tap Start.", style = MaterialTheme.typography.bodyMedium)
-                    Text("3. In OpenCPN: Options > Connections > Add Connection > Network, TCP. Type the address and port shown below.", style = MaterialTheme.typography.bodyMedium)
+                    Text("This phone sends its GPS position to OpenCPN on your laptop over Wi-Fi.", style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
+        val howTo: @Composable () -> Unit = {
+            androidx.compose.material3.TextButton(onClick = onOpenHowTo) {
+                Text("How to use", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
         val controls: @Composable () -> Unit = {
-            Text(tierName, style = MaterialTheme.typography.labelMedium)
-            Button(
-                onClick = {
-                    if (isRunning) {
-                        onStopRequested()
-                    } else {
-                        selectionWarning = null
-                        onStartRequested()
-                    }
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isRunning) Orange else Teal, // teal = start, orange = stop (attention)
-                ),
-                modifier = Modifier.padding(vertical = 8.dp),
-            ) {
-                Text(if (isRunning) "Stop" else "Start")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(
+                    onClick = {
+                        if (isRunning) {
+                            onStopRequested()
+                        } else {
+                            selectionWarning = null
+                            onStartRequested()
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isRunning) Orange else Teal, // teal = start, orange = stop (attention)
+                    ),
+                ) {
+                    Text(if (isRunning) "Stop" else "Start")
+                }
+                // Small, beside the button: the session limit of the free app. Nothing when there is no limit.
+                maxRuntimeMillis?.let {
+                    Text("$tierName: ${sessionLength(it)} per session", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             StatusLine(
                 on = latestFix != null && !gpsStatus.startsWith("lost") && !gpsStatus.startsWith("searching"),
@@ -220,31 +218,27 @@ fun MainScreen(
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
 
+            // What to type into OpenCPN: needed while connecting, so it stays on the first page.
             IpPicker(
                 addresses = addresses,
                 selected = selectedAddress,
+                port = preferences.port,
                 onSelect = { address ->
                     selectedAddress = address
                     preferences.boundAddress = address
                     selectionWarning = null
                 },
-                modifier = Modifier.padding(vertical = 8.dp),
+                modifier = Modifier.padding(top = 8.dp),
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text("Server port: ${preferences.port}")
-            }
             // The laptop's address is shown only while a laptop is connected.
             if (clients.isNotEmpty()) {
                 Text(
                     "Laptop: ${if (clients.size > 1) clients.joinToString(", ") { it.address } else connectedClient?.address ?: clients.first().address}",
                     style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
                 )
             }
-
+            howTo()
         }
         val figures: @Composable () -> Unit = {
             TelemetryPanel(
@@ -269,13 +263,12 @@ fun MainScreen(
                 androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.weight(1f)) {
                     val room = maxHeight - 24.dp
                     Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp)) {
-                        // The drawing shows only when it fits without scrolling.
-                        if (!isRunning) DrawingIfRoom(room) { intro() } else controls()
+                        // Sideways the drawing shows only when it fits without scrolling.
+                        DrawingIfRoom(room) { Column { if (!isRunning) intro() else controls() } }
                     }
                 }
                 Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 12.dp, end = 16.dp, bottom = 12.dp)) {
-                    if (!isRunning) controls()
-                    figures()
+                    if (!isRunning) controls() else figures()
                 }
             }
         } else {
@@ -285,11 +278,12 @@ fun MainScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
             ) {
-                // The drawing goes with the intro: hidden while running, and on a very short screen.
-                if (!isRunning && cfg.screenHeightDp >= 620) MainDrawing()
+                // Upright: drawing, one sentence, Start, the two lamps, the address and port.
+                // The live figures come below, only while running.
+                MainDrawing()
                 intro()
                 controls()
-                figures()
+                if (isRunning) figures()
             }
         }
     }

@@ -2,6 +2,7 @@ package com.trozovka.gpsserver.core.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,7 +41,7 @@ import com.trozovka.gpsserver.core.settings.AppPreferences
 private const val MIN_PORT = 1024
 private const val MAX_PORT = 65535
 
-private fun sessionLength(millis: Long): String {
+internal fun sessionLength(millis: Long): String {
     val minutes = millis / 60_000
     return if (minutes >= 60 && minutes % 60 == 0L) {
         if (minutes == 60L) "1 hour" else "${minutes / 60} hours"
@@ -53,6 +54,7 @@ fun SettingsScreen(
     preferences: AppPreferences,
     onBack: () -> Unit,
     onAllowBackground: (() -> Unit)? = null,
+    onOpenHowTo: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var portText by remember { mutableStateOf(preferences.port.toString()) }
@@ -87,6 +89,13 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
+            Text(
+                "How to use",
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenHowTo).padding(vertical = 8.dp),
+            )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
             Text("Runtime")
             Text(runtimeDescription, style = MaterialTheme.typography.bodySmall)
 
@@ -158,5 +167,83 @@ fun SettingsScreen(
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
+    }
+}
+
+/**
+ * The How to use page: cards swiped sideways. Opened from the first page and from Settings.
+ * The card with the address and port shows this phone's own figures.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HowToScreen(preferences: AppPreferences, onBack: () -> Unit) {
+    val addresses = remember { com.trozovka.gpsserver.core.network.NetworkInterfaces.listIPv4Addresses() }
+    val cards = listOf(
+        HowToCard(
+            "Your phone as the GPS for OpenCPN",
+            listOf(
+                "This phone sends its GPS position to OpenCPN on your laptop over Wi-Fi. " +
+                    "The ship shows on the chart as if a GPS were plugged in. No cable, no internet.",
+                "Why: a laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture " +
+                    "of where the ship is, and a way to practise chart work with OpenCPN.",
+            ),
+        ),
+        HowToCard(
+            "Same Wi-Fi",
+            listOf("Put the phone and the laptop on the same Wi-Fi.", "The phone's own hotspot works."),
+            number = 1,
+        ),
+        HowToCard(
+            "Tap Start",
+            listOf(
+                "Allow Location when the phone asks.",
+                "If it asks about the battery, allow that too. This keeps it running with the screen off.",
+            ),
+            number = 2,
+        ),
+        HowToCard(
+            "In OpenCPN, add a connection",
+            listOf("Options > Connections > Add Connection.", "Choose Network, then TCP."),
+            number = 3,
+        ),
+        HowToCard(
+            "Type the address and port",
+            listOf(
+                if (addresses.isEmpty()) "Address: the one shown on the first page." else "Address: ${addresses.joinToString(" or ")}",
+                "Port: ${preferences.port}",
+                "Tick Receive Input. Leave Output unticked.",
+            ),
+            number = 4,
+        ),
+        HowToCard(
+            "Watch the two lamps",
+            listOf(
+                "GPS green: the phone has a position. The first one can take 20 minutes or more.",
+                "OpenCPN green: the laptop is connected. In a few seconds the ship shows on the chart.",
+            ),
+            number = 5,
+        ),
+        HowToCard(
+            "Free and Pro",
+            listOf(
+                "Free: every function works. A session lasts 2 hours, then press Start for another one.",
+                "Pro (one payment, on Google Play): no time limit.",
+            ),
+        ),
+    )
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = TealBar, titleContentColor = Color.White, navigationIconContentColor = Color.White),
+                title = { Text("How to use") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        HowToPager(cards, onDone = onBack, modifier = Modifier.padding(padding))
     }
 }
