@@ -26,7 +26,7 @@ interface EntitlementManager {
      * to point at the Pro unlock in its own Settings screen.
      */
     val capExpiredMessage: String
-        get() = "Free sessions last 2 hours. Press Start to run another one, or upgrade to Pro for no time limit."
+        get() = "Free sessions last 2 hours. Press Start to run another one, or get the Pro unlock on Google Play for no time limit."
 }
 
 class FreeEntitlementManager : EntitlementManager {
