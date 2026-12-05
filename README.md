@@ -41,7 +41,7 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea
 
 - **Google Play:** the app is in closed testing now and opens to everyone when Google approves it. The link will be put here and on [captainmunar.com](https://captainmunar.com).
 - **Direct download, for phones without Google Play:** the APK is on
-  **[GitHub Releases](https://github.com/Trozovka/gps-server-for-opencpn-free/releases)**, also reached from
+  **[GitHub Releases](https://github.com/Trozovka/gps-server-for-opencpn/releases)**, also reached from
   [captainmunar.com](https://captainmunar.com). Android asks you to allow installs from this source the first
   time. That is normal for a download outside Google Play. The Pro unlock is bought through Google Play, so the
   direct download has the free features: every function, in 2-hour sessions.
@@ -82,7 +82,7 @@ checksums) from a TCP server socket. OpenCPN connects as a Network -> TCP client
 Requires JDK 17 and the Android SDK (the Gradle wrapper handles the rest).
 
 ```
-git clone https://github.com/Trozovka/gps-server-for-opencpn-free.git
+git clone https://github.com/Trozovka/gps-server-for-opencpn.git
 cd gps-server-for-opencpn-free
 echo "sdk.dir=/path/to/your/android-sdk" > local.properties
 ./gradlew test                 # run the unit tests
