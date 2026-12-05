@@ -83,7 +83,7 @@ Requires JDK 17 and the Android SDK (the Gradle wrapper handles the rest).
 
 ```
 git clone https://github.com/Trozovka/gps-server-for-opencpn.git
-cd gps-server-for-opencpn-free
+cd gps-server-for-opencpn
 echo "sdk.dir=/path/to/your/android-sdk" > local.properties
 ./gradlew test                 # run the unit tests
 ./gradlew :play:assembleDebug  # the Google Play build, play/build/outputs/apk/debug/
