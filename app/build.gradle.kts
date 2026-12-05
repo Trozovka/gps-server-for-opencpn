@@ -26,8 +26,8 @@ android {
         applicationId = "com.trozovka.gpsserver.lite"
         minSdk = 26
         targetSdk = 34
-        versionCode = 10
-        versionName = "1.1.3"
+        versionCode = 11
+        versionName = "1.1.4"
     }
 
     signingConfigs {
