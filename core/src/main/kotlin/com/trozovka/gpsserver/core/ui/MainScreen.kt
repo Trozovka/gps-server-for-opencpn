@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
@@ -196,8 +199,20 @@ fun MainScreen(
             ) {
                 Text(if (isRunning) "Stop" else "Start")
             }
-            Text("GPS: $gpsStatus")
-            Text("Network: ${when (clients.size) { 0 -> "Disconnected"; 1 -> "Connected"; else -> "Connected (${clients.size} clients)" }}")
+            StatusLine(
+                on = latestFix != null && !gpsStatus.startsWith("lost") && !gpsStatus.startsWith("searching"),
+                idle = !isRunning,
+                text = "GPS: $gpsStatus",
+            )
+            StatusLine(
+                on = clients.isNotEmpty(),
+                idle = !isRunning,
+                text = when (clients.size) {
+                    0 -> "OpenCPN: not connected"
+                    1 -> "OpenCPN: connected"
+                    else -> "OpenCPN: connected (${clients.size} laptops)"
+                },
+            )
             startError?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
@@ -222,12 +237,12 @@ fun MainScreen(
             ) {
                 Text("Server port: ${preferences.port}")
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text("Client: ${if (clients.size > 1) clients.joinToString(", ") { it.address } else connectedClient?.address ?: "--"}")
-                Text("Port: ${connectedClient?.port ?: "--"}")
+            // The laptop's address is shown only while a laptop is connected.
+            if (clients.isNotEmpty()) {
+                Text(
+                    "Laptop: ${if (clients.size > 1) clients.joinToString(", ") { it.address } else connectedClient?.address ?: clients.first().address}",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
 
         }
@@ -284,5 +299,28 @@ fun MainScreen(
                 }
             },
         )
+    }
+}
+
+/** One status line with a round lamp: green = good, red = not yet, grey = server stopped. */
+@Composable
+private fun StatusLine(on: Boolean, idle: Boolean, text: String) {
+    val lamp = when {
+        idle -> Color(0xFF9E9E9E)
+        on -> Color(0xFF2E7D32)
+        else -> Color(0xFFC62828)
+    }
+    Row(
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        modifier = Modifier.padding(vertical = 2.dp),
+    ) {
+        androidx.compose.foundation.layout.Box(
+            modifier = Modifier
+                .padding(end = 8.dp)
+                .size(12.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(lamp),
+        )
+        Text(text)
     }
 }
