@@ -10,6 +10,7 @@
         android:allowBackup="false">
 
         <activity
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard"
             android:name="com.trozovka.gpsserver.core.MainActivity"
             android:exported="true">
             <intent-filter>
