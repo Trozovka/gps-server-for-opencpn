@@ -152,7 +152,7 @@ fun SettingsScreen(
 
             Text("About", style = MaterialTheme.typography.titleMedium)
             Text(
-                "${context.applicationInfo.loadLabel(context.packageManager)} ${tierName} v${AppInfo.versionName(context)}",
+                "${context.applicationInfo.loadLabel(context.packageManager)}${if (tierName.equals("Free", ignoreCase = true)) "" else " $tierName"} v${AppInfo.versionName(context)}",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 8.dp),
             )

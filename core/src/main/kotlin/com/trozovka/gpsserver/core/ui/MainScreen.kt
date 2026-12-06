@@ -238,7 +238,6 @@ fun MainScreen(
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
-            howTo()
         }
         val figures: @Composable () -> Unit = {
             TelemetryPanel(
@@ -264,7 +263,7 @@ fun MainScreen(
                     val room = maxHeight - 24.dp
                     Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp)) {
                         // Sideways the drawing shows only when it fits without scrolling.
-                        DrawingIfRoom(room) { Column { if (!isRunning) intro() else controls() } }
+                        DrawingIfRoom(room) { Column { if (!isRunning) { intro(); howTo() } else controls() } }
                     }
                 }
                 Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 12.dp, end = 16.dp, bottom = 12.dp)) {
@@ -283,6 +282,7 @@ fun MainScreen(
                 MainDrawing()
                 intro()
                 controls()
+                howTo()
                 if (isRunning) figures()
             }
         }
