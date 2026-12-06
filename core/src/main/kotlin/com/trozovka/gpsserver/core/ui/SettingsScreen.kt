@@ -94,6 +94,7 @@ fun SettingsScreen(
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenHowTo).padding(vertical = 8.dp),
             )
+            UpdateAndSuggestRows(context.applicationInfo.loadLabel(context.packageManager).toString(), AppInfo.versionName(context))
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
             Text("Runtime")
