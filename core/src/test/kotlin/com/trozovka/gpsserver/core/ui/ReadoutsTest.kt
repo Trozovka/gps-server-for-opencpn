@@ -5,30 +5,39 @@ import org.junit.Test
 
 class ReadoutsTest {
     @Test
-    fun latitudeInDegreesAndMinutes() {
-        assertEquals("53° 07.407' N", Readouts.latitude(53.12345))
-        assertEquals("01° 30.000' S", Readouts.latitude(-1.5))
-        assertEquals("00° 00.000' N", Readouts.latitude(0.0))
+    fun sameFormatAsPocketVdr() {
+        assertEquals("14°-19.42' N", Readouts.latitude(14 + 19.42 / 60))
+        assertEquals("120°-57.03' E", Readouts.longitude(120 + 57.03 / 60))
+        assertEquals("00°-00.00' N", Readouts.latitude(0.0))
+        assertEquals("00°-00.00' N", Readouts.latitude(-0.0))
+        assertEquals("000°-00.00' E", Readouts.longitude(0.0))
     }
 
     @Test
-    fun longitudeHasThreeDegreeFigures() {
-        assertEquals("009° 59.256' E", Readouts.longitude(9.9876))
-        assertEquals("122° 15.000' W", Readouts.longitude(-122.25))
+    fun southAndWest() {
+        assertEquals("33°-51.36' S", Readouts.latitude(-(33 + 51.36 / 60)))
+        assertEquals("074°-00.36' W", Readouts.longitude(-(74 + 0.36 / 60)))
+        assertEquals("180°-00.00' W", Readouts.longitude(-180.0))
     }
 
     @Test
-    fun minutesThatRoundUpGoToTheNextDegree() {
-        assertEquals("54° 00.000' N", Readouts.latitude(53.9999999))
+    fun minutesNeverShowSixty() {
+        assertEquals("15°-00.00' N", Readouts.latitude(14 + 59.995 / 60))
+        assertEquals("121°-00.00' W", Readouts.longitude(-(120 + 59.999 / 60)))
+        assertEquals("14°-59.99' N", Readouts.latitude(14 + 59.994 / 60))
     }
 
     @Test
     fun alwaysADecimalPointWhateverThePhoneLanguage() {
         val saved = java.util.Locale.getDefault()
         try {
-            java.util.Locale.setDefault(java.util.Locale.GERMANY)
-            assertEquals("53° 07.407' N", Readouts.latitude(53.12345))
-            assertEquals("1:00:00", Readouts.timeLeft(true, 0L, 3_600_000L, 0L))
+            for (locale in listOf(java.util.Locale.GERMANY, java.util.Locale.forLanguageTag("ar-EG"), java.util.Locale.forLanguageTag("fa-IR"))) {
+                java.util.Locale.setDefault(locale)
+                assertEquals("14°-19.42' N", Readouts.latitude(14 + 19.42 / 60))
+                assertEquals("120°-57.03' E", Readouts.longitude(120 + 57.03 / 60))
+                assertEquals("007°", Readouts.heading(7f))
+                assertEquals("1:00:00", Readouts.timeLeft(true, 0L, 3_600_000L, 0L))
+            }
         } finally {
             java.util.Locale.setDefault(saved)
         }

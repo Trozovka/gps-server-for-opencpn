@@ -289,7 +289,7 @@ fun MainScreen(
     }
 }
 
-/** Lat/Lon and Heading, large, the only figures on the first page while running. */
+/** Lat, Lon and Heading, large, the only figures on the first page while running. */
 @Composable
 private fun PositionCard(lat: String, lon: String, heading: String, stale: Boolean, compact: Boolean = false) {
     val valueColor = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
@@ -299,18 +299,18 @@ private fun PositionCard(lat: String, lon: String, heading: String, stale: Boole
             modifier = Modifier.padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 14.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 12.dp),
         ) {
-            Row(verticalAlignment = Alignment.Top) {
-                Text("Lat/Lon", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 88.dp))
-                Column {
-                    Text(lat, style = big, fontFamily = FontFamily.Monospace, color = valueColor)
-                    Text(lon, style = big, fontFamily = FontFamily.Monospace, color = valueColor)
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Heading", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 88.dp))
-                Text(heading, style = big, fontFamily = FontFamily.Monospace, color = valueColor)
-            }
+            FigureRow("Lat", lat, big, valueColor)
+            FigureRow("Lon", lon, big, valueColor)
+            FigureRow("Heading", heading, big, valueColor)
         }
+    }
+}
+
+@Composable
+private fun FigureRow(label: String, value: String, style: androidx.compose.ui.text.TextStyle, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 88.dp))
+        Text(value, style = style, fontFamily = FontFamily.Monospace, color = color)
     }
 }
 

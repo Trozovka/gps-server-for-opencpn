@@ -9,18 +9,26 @@ import kotlin.math.abs
  */
 object Readouts {
 
-    /** 53.1234567 -> "53° 07.407' N". */
-    fun latitude(degrees: Double): String = degreesMinutes(degrees, 2, if (degrees < 0) "S" else "N")
+    /** As on a chart and in PocketVDR: 14.3237 -> "14°-19.42' N". */
+    fun latitude(degrees: Double): String = degreesMinutes(degrees, 2, if (degrees >= 0) "N" else "S")
 
-    /** 9.9876 -> "009° 59.256' E". */
-    fun longitude(degrees: Double): String = degreesMinutes(degrees, 3, if (degrees < 0) "W" else "E")
+    /** 120.9505 -> "120°-57.03' E". */
+    fun longitude(degrees: Double): String = degreesMinutes(degrees, 3, if (degrees >= 0) "E" else "W")
 
     private fun degreesMinutes(value: Double, degreeDigits: Int, hemisphere: String): String {
-        // Round to thousandths of a minute first, so 59.9996' becomes the next whole degree.
-        val totalThousandths = Math.round(abs(value) * 60_000.0)
-        val wholeDegrees = totalThousandths / 60_000
-        val minutes = (totalThousandths % 60_000) / 1000.0
-        return String.format(Locale.US, "%0${degreeDigits}d° %06.3f' %s", wholeDegrees, minutes, hemisphere)
+        // Whole hundredths of a minute, rounded half up in decimal arithmetic. 59.995' carries into
+        // the next degree, so 60.00 never shows. Same logic as PocketVDR.
+        val hundredths = java.math.BigDecimal.valueOf(abs(value))
+            .multiply(java.math.BigDecimal.valueOf(6000))
+            .setScale(0, java.math.RoundingMode.HALF_UP)
+            .toLong()
+        val wholeDegrees = hundredths / 6000
+        val minuteHundredths = hundredths % 6000
+        return String.format(
+            Locale.ROOT,
+            "%0${degreeDigits}d°-%02d.%02d' %s",
+            wholeDegrees, minuteHundredths / 100, minuteHundredths % 100, hemisphere,
+        )
     }
 
     /** True heading in whole degrees, three figures: 7.4 -> "007°". Null (no heading yet) -> "--". */
