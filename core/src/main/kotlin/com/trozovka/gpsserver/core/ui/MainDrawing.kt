@@ -14,15 +14,15 @@ import androidx.compose.ui.unit.dp
 import com.trozovka.gpsserver.core.R
 
 /**
- * The small drawing at the top of the main page. Asked for by a tester (6 Dec 2026), so the page
- * does not look like a settings page. It is only a picture: screen readers skip it.
+ * The drawing at the top of the main page: the phone joined to the laptop by a cable, the laptop
+ * showing the chart with the ship. It is only a picture: screen readers skip it.
  */
 @Composable
-fun MainDrawing(modifier: Modifier = Modifier) {
+fun MainDrawing(modifier: Modifier = Modifier, height: Dp = 104.dp) {
     Image(
         painter = painterResource(R.drawable.main_drawing),
         contentDescription = null,
-        modifier = modifier.fillMaxWidth().padding(bottom = 8.dp).height(104.dp),
+        modifier = modifier.fillMaxWidth().padding(bottom = 8.dp).height(height),
     )
 }
 

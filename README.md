@@ -2,13 +2,13 @@
 
 An independent app for use with OpenCPN, not made by the OpenCPN project. Formerly "OpenCPN GPS Server Free".
 
-**Your phone as the GPS for OpenCPN.** This phone sends its GPS position to OpenCPN on your laptop over Wi-Fi. The ship shows on the chart as if a GPS were plugged in. No cable, no internet.
+**Your phone as the GPS for OpenCPN.** This phone sends its GPS position to OpenCPN on your laptop, by USB cable (USB tethering) or by Wi-Fi. The ship shows on the chart as if a GPS were plugged in. No internet needed.
 
-**Why it matters.** A laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture of where the ship is: a cross-check beside the ECDIS, and a way to practise chart work with OpenCPN.
+**Why it matters.** A laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture of where the ship is, and a way to practise chart work with OpenCPN.
 
 One app, open source (GPLv3). Free with 2-hour sessions, and you can start another session any time. A one-time Pro unlock inside the app removes the time limit.
 
-Use your Android phone as the GPS for OpenCPN on your laptop, over Wi-Fi. No USB GPS puck needed.
+Use your Android phone as the GPS for OpenCPN on your laptop, by USB cable or Wi-Fi. No USB GPS puck needed.
 
 The phone sends its position to the laptop. OpenCPN shows your ship on the chart as if a GPS were plugged in.
 The phone shows no chart; it only passes the position to the laptop.
@@ -31,10 +31,9 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea
 
 - Sends your position, speed and course to OpenCPN once per second.
 - Keeps working with the phone screen locked (the direct download asks you to allow a battery exemption for this).
-- Shows GPS status, position, speed, heading and how many messages were sent.
+- One big round Start button. While running it shows GPS and OpenCPN lamps, Lat/Lon and heading.
 - Works on Wi-Fi, phone hotspot or USB tether, and follows a new IP address by itself.
 - Several laptops can use the same phone at once.
-- Metric or imperial display.
 - Free: every function works, each session lasts 2 hours, and you press Start for another one. Pro unlock (one-time, inside the app): no time limit, run it for the whole passage.
 
 ### Get the app
@@ -56,7 +55,7 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea
    Tick **Receive Input**. Leave Output unticked.
 4. Within a few seconds OpenCPN shows a live GPS fix.
 
-The phone and laptop must be on the same network (ship Wi-Fi, or the laptop on the phone's hotspot).
+The phone and laptop must be on the same network: a USB cable with USB tethering turned on in the phone, the ship Wi-Fi, or the laptop on the phone's hotspot.
 
 Questions or a fault to report: hello@captainmunar.com.
 

@@ -1,49 +1,56 @@
 package com.trozovka.gpsserver.core.ui
 
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import android.os.SystemClock
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.trozovka.gpsserver.core.entitlement.EntitlementHost
 import com.trozovka.gpsserver.core.network.NetworkInterfaces
@@ -51,60 +58,55 @@ import com.trozovka.gpsserver.core.service.GpsServerService
 import com.trozovka.gpsserver.core.settings.AppPreferences
 import kotlinx.coroutines.delay
 
-private val RunningColor = Color(0xFF16A34A)
-private val StoppedColor = Color(0xFFF87171)
-
+/**
+ * The first page. Stopped: the drawing, the big round Start button and what to type into OpenCPN.
+ * Running: the same page, the button turns teal, and Lat/Lon and Heading show. No other page opens.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     preferences: AppPreferences,
+    starting: Boolean = false,
     onStartRequested: () -> Unit = {},
     onStopRequested: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
-    onOpenHowTo: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val appLabel = remember { context.applicationInfo.loadLabel(context.packageManager).toString() }
     val versionName = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?" }
-    val tierName = EntitlementHost.current().tierName
     val isRunning by GpsServerService.isRunning.collectAsState()
     val latestFix by GpsServerService.latestFix.collectAsState()
-    val latencyMillis by GpsServerService.latencyMillis.collectAsState()
     val connectedClient by GpsServerService.connectedClient.collectAsState()
     val clients by GpsServerService.clients.collectAsState()
-    val sentStats by GpsServerService.sentStats.collectAsState()
-    val startTimeMillis by GpsServerService.startTimeMillis.collectAsState()
-    val debugLog by GpsServerService.debugLog.collectAsState()
     val capExpired by GpsServerService.capExpired.collectAsState()
     val startError by GpsServerService.startError.collectAsState()
     val satellites by GpsServerService.satellites.collectAsState()
     val gpsEnabled by GpsServerService.gpsEnabled.collectAsState()
 
-    var debugLogExpanded by remember { mutableStateOf(false) }
-    var selectionWarning by remember { mutableStateOf<String?>(null) }
     var selectedAddress by remember { mutableStateOf(preferences.boundAddress) }
-    var addresses by remember { mutableStateOf(NetworkInterfaces.listIPv4Addresses()) }
+    var addresses by remember { mutableStateOf(NetworkInterfaces.listAddresses()) }
 
-    // Keep the list current (Wi-Fi/hotspot changes) and never keep an address the phone no longer has.
+    // Keep the list current (USB tethering, Wi-Fi, hotspot changes) and never keep an address the phone no longer has.
     LaunchedEffect(Unit) {
         while (true) {
             delay(3000)
-            val now = NetworkInterfaces.listIPv4Addresses()
+            val now = NetworkInterfaces.listAddresses()
             if (now != addresses) addresses = now
         }
     }
     LaunchedEffect(addresses) {
-        if (selectedAddress != null && selectedAddress !in addresses) {
+        val numbers = addresses.map { it.address }
+        if (selectedAddress != null && selectedAddress !in numbers) {
             selectedAddress = null
             preferences.boundAddress = null
         }
-        if (selectedAddress == null && addresses.size == 1) {
-            selectedAddress = addresses.first()
-            preferences.boundAddress = addresses.first()
+        if (selectedAddress == null && numbers.size == 1) {
+            selectedAddress = numbers.first()
+            preferences.boundAddress = numbers.first()
         }
     }
 
-    // Ticks once a second purely to force recomposition of time-derived text (staleness, countdown).
+    // Ticks once a second so "lost" shows when positions stop coming.
     var tick by remember { mutableStateOf(0L) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -113,30 +115,14 @@ fun MainScreen(
         }
     }
 
-    val maxRuntimeMillis by produceState<Long?>(initialValue = null) {
-        value = EntitlementHost.current().maxRuntimeMillis()
+    val fixAge = remember(tick, latestFix) {
+        latestFix?.let { SystemClock.elapsedRealtime() - it.measuredAtElapsedMillis }
     }
-
-    val runtimeLeftText = remember(tick, isRunning, startTimeMillis, maxRuntimeMillis) {
-        val currentStartTime = startTimeMillis
-        val currentMaxRuntime = maxRuntimeMillis
-        when {
-            !isRunning -> "--"
-            currentMaxRuntime == null -> "Unlimited"
-            else -> {
-                // Counts from the first position; until then the full time is left.
-                val elapsed = if (currentStartTime == null) 0L else System.currentTimeMillis() - currentStartTime
-                val remainingSeconds = ((currentMaxRuntime - elapsed) / 1000).coerceAtLeast(0)
-                "%d:%02d".format(remainingSeconds / 60, remainingSeconds % 60)
-            }
-        }
-    }
-
+    val gpsOn = latestFix != null && (fixAge ?: Long.MAX_VALUE) <= 20_000L
     val gpsStatus = when {
-        !isRunning -> "-"
-        !gpsEnabled -> "off - turn on Location on this phone"
+        !gpsEnabled -> "off. Turn on Location on this phone"
         latestFix == null -> "searching, ${satellites?.seen ?: 0} satellites heard (can take 20 minutes or more)"
-        SystemClock.elapsedRealtime() - (latestFix?.measuredAtElapsedMillis ?: 0L) > 20_000L -> "lost (no new position), ${satellites?.used ?: 0} satellites used"
+        !gpsOn -> "lost (no new position), ${satellites?.used ?: 0} satellites used"
         else -> "locked, ${satellites?.used ?: 0} satellites used"
     }
 
@@ -160,130 +146,124 @@ fun MainScreen(
             )
         },
     ) { padding ->
-        val intro: @Composable () -> Unit = {
-            // First thing on the screen: what the app is, in one sentence. The rest is in How to use.
-            // Hidden while running so the live figures have the room.
-            if (!isRunning) {
-                Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Your phone as the GPS for OpenCPN", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Text("This phone sends its GPS position to OpenCPN on your laptop over Wi-Fi.", style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-        val howTo: @Composable () -> Unit = {
-            androidx.compose.material3.TextButton(onClick = onOpenHowTo) {
-                Text("How to use", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-        val controls: @Composable () -> Unit = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(
-                    onClick = {
-                        if (isRunning) {
-                            onStopRequested()
-                        } else {
-                            selectionWarning = null
-                            onStartRequested()
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isRunning) Orange else Teal, // teal = start, orange = stop (attention)
-                    ),
-                ) {
-                    Text(if (isRunning) "Stop" else "Start")
-                }
-                // Small, beside the button: the session limit of the free app. Nothing when there is no limit.
-                maxRuntimeMillis?.let {
-                    Text("$tierName: ${sessionLength(it)} per session", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            StatusLine(
-                on = latestFix != null && !gpsStatus.startsWith("lost") && !gpsStatus.startsWith("searching"),
-                idle = !isRunning,
-                text = "GPS: $gpsStatus",
+        val onPower: () -> Unit = { if (isRunning) onStopRequested() else onStartRequested() }
+        val title: @Composable () -> Unit = {
+            Text(
+                "Your phone as the GPS for OpenCPN",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
-            StatusLine(
-                on = clients.isNotEmpty(),
-                idle = !isRunning,
-                text = when (clients.size) {
-                    0 -> "OpenCPN: not connected"
-                    1 -> "OpenCPN: connected"
-                    else -> "OpenCPN: connected (${clients.size} laptops)"
-                },
-            )
+        }
+        val error: @Composable () -> Unit = {
             startError?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
-            selectionWarning?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            }
-
-            // What to type into OpenCPN: needed while connecting, so it stays on the first page.
-            IpPicker(
-                addresses = addresses,
-                selected = selectedAddress,
-                port = preferences.port,
-                onSelect = { address ->
-                    selectedAddress = address
-                    preferences.boundAddress = address
-                    selectionWarning = null
-                },
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            // The laptop's address is shown only while a laptop is connected.
-            if (clients.isNotEmpty()) {
-                Text(
-                    "Laptop: ${if (clients.size > 1) clients.joinToString(", ") { it.address } else connectedClient?.address ?: clients.first().address}",
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp),
+        }
+        val lamps: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatusLine(on = gpsOn, text = "GPS: $gpsStatus")
+                StatusLine(
+                    on = clients.isNotEmpty(),
+                    text = when (clients.size) {
+                        0 -> "OpenCPN: not connected"
+                        1 -> "OpenCPN: connected"
+                        else -> "OpenCPN: connected (${clients.size} laptops)"
+                    },
                 )
             }
         }
-        val figures: @Composable () -> Unit = {
-            TelemetryPanel(
-                snapshot = TelemetrySnapshot(
-                    fix = latestFix,
-                    latencyMillis = latencyMillis,
-                    sentenceCount = sentStats.sentenceCount,
-                    byteCount = sentStats.byteCount,
-                    runtimeLeftText = runtimeLeftText,
-                    metricUnits = preferences.metricUnits,
-                ),
-                debugLogExpanded = debugLogExpanded,
-                onToggleDebugLog = { debugLogExpanded = !debugLogExpanded },
-                debugLog = debugLog,
+        val position: @Composable () -> Unit = {
+            PositionCard(
+                lat = latestFix?.let { Readouts.latitude(it.latitude) } ?: "--",
+                lon = latestFix?.let { Readouts.longitude(it.longitude) } ?: "--",
+                heading = Readouts.heading(latestFix?.bearingDegrees),
+                stale = latestFix != null && !gpsOn,
             )
         }
-        val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+        val address: @Composable () -> Unit = {
+            Column {
+                // What to type into OpenCPN: without it the laptop cannot connect, so it stays on this page.
+                IpPicker(
+                    addresses = addresses,
+                    selected = selectedAddress,
+                    port = preferences.port,
+                    onSelect = { picked ->
+                        selectedAddress = picked
+                        preferences.boundAddress = picked
+                    },
+                )
+                if (isRunning && clients.isNotEmpty()) {
+                    Text(
+                        "Laptop: ${if (clients.size > 1) clients.joinToString(", ") { it.address } else connectedClient?.address ?: clients.first().address}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp, start = 4.dp),
+                    )
+                }
+            }
+        }
+
+        val cfg = LocalConfiguration.current
         val side = Modifier.padding(padding).windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
         if (cfg.screenWidthDp > cfg.screenHeightDp && cfg.screenWidthDp >= 560) {
-            // Phone held sideways: two halves, so the Start button and the figures show without scrolling.
+            // Phone held sideways: the button on the left half, the words on the right half.
             Row(modifier = side.fillMaxSize()) {
-                androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.weight(1f)) {
+                BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxSize()) {
                     val room = maxHeight - 24.dp
-                    Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp)) {
-                        // Sideways the drawing shows only when it fits without scrolling.
-                        DrawingIfRoom(room) { Column { if (!isRunning) { intro(); howTo() } else controls() } }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                            .heightIn(min = maxHeight)
+                            .padding(start = 24.dp, top = 12.dp, end = 12.dp, bottom = 12.dp),
+                    ) {
+                        // The drawing shows only when it fits without scrolling.
+                        DrawingIfRoom(room) {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                PowerButton(running = isRunning, starting = starting, size = 120.dp, onClick = onPower)
+                            }
+                        }
                     }
                 }
-                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 8.dp, top = 12.dp, end = 16.dp, bottom = 12.dp)) {
-                    if (!isRunning) controls() else figures()
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())
+                        .padding(start = 12.dp, top = 16.dp, end = 24.dp, bottom = 16.dp),
+                ) {
+                    if (!isRunning) title()
+                    error()
+                    if (isRunning) {
+                        lamps()
+                        position()
+                    }
+                    address()
                 }
             }
         } else {
+            // Upright: drawing, button, then the figures and the address, with room between them.
             Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(24.dp),
                 modifier = side
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
+                    .padding(horizontal = 24.dp, vertical = 20.dp),
             ) {
-                // Upright: drawing, one sentence, Start, the two lamps, the address and port.
-                // The live figures come below, only while running.
-                MainDrawing()
-                intro()
-                controls()
-                howTo()
-                if (isRunning) figures()
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = 480.dp)) {
+                    MainDrawing(height = 120.dp)
+                    if (!isRunning) title()
+                }
+                PowerButton(running = isRunning, starting = starting, size = 152.dp, onClick = onPower)
+                Column(verticalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+                    error()
+                    if (isRunning) {
+                        lamps()
+                        position()
+                    }
+                    address()
+                }
             }
         }
     }
@@ -302,25 +282,38 @@ fun MainScreen(
     }
 }
 
-/** One status line with a round lamp: green = good, red = not yet, grey = server stopped. */
+/** Lat/Lon and Heading, large, the only figures on the first page while running. */
 @Composable
-private fun StatusLine(on: Boolean, idle: Boolean, text: String) {
-    val lamp = when {
-        idle -> Color(0xFF9E9E9E)
-        on -> Color(0xFF2E7D32)
-        else -> Color(0xFFC62828)
+private fun PositionCard(lat: String, lon: String, heading: String, stale: Boolean) {
+    val valueColor = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    Surface(color = SlateRaised, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Text("Lat/Lon", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 88.dp))
+                Column {
+                    Text(lat, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, color = valueColor)
+                    Text(lon, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, color = valueColor)
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Heading", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 88.dp))
+                Text(heading, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, color = valueColor)
+            }
+        }
     }
-    Row(
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        modifier = Modifier.padding(vertical = 2.dp),
-    ) {
-        androidx.compose.foundation.layout.Box(
+}
+
+/** One status line with a round lamp: green = good, red = not yet. */
+@Composable
+private fun StatusLine(on: Boolean, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
             modifier = Modifier
-                .padding(end = 8.dp)
+                .padding(end = 10.dp)
                 .size(12.dp)
-                .clip(androidx.compose.foundation.shape.CircleShape)
-                .background(lamp),
+                .clip(CircleShape)
+                .background(if (on) Color(0xFF2E7D32) else Color(0xFFC62828)),
         )
-        Text(text)
+        Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }

@@ -21,28 +21,29 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The small card with what the user types into OpenCPN: this phone's address and the port.
- * The server listens on every address of the phone. With more than one address, a tap marks
- * the one in use, as a reminder only.
+ * The server listens on every address of the phone (USB cable, Wi-Fi, hotspot). Each address says
+ * which one it is. With more than one address, a tap marks the one in use, as a reminder only.
  */
 @Composable
 fun IpPicker(
-    addresses: List<String>,
+    addresses: List<com.trozovka.gpsserver.core.network.PhoneAddress>,
     selected: String?,
     port: Int,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(color = SlateRaised, shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text("Type in OpenCPN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (addresses.isEmpty()) {
                 CardRow("Address") { Text("No network interface found", style = MaterialTheme.typography.bodyMedium) }
             }
-            addresses.forEach { address ->
-                CardRow("Address", if (addresses.size > 1) Modifier.clickable { onSelect(address) } else Modifier) {
-                    Text(address, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    if (addresses.size > 1 && address == selected) {
-                        Icon(Icons.Filled.Check, contentDescription = "Selected")
+            addresses.forEach { item ->
+                CardRow("Address", if (addresses.size > 1) Modifier.clickable { onSelect(item.address) } else Modifier) {
+                    Text(item.address, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(item.kind, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (addresses.size > 1 && item.address == selected) {
+                        Icon(Icons.Filled.Check, contentDescription = "Selected", modifier = Modifier.padding(start = 8.dp))
                     }
                 }
             }
@@ -56,7 +57,7 @@ fun IpPicker(
 
 @Composable
 private fun CardRow(label: String, modifier: Modifier = Modifier, value: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    Row(modifier = modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(88.dp))
         value()
     }

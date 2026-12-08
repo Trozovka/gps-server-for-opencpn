@@ -25,6 +25,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import com.trozovka.gpsserver.core.service.GpsServerService
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -59,15 +65,24 @@ fun SettingsScreen(
     val context = LocalContext.current
     var portText by remember { mutableStateOf(preferences.port.toString()) }
     var portError by remember { mutableStateOf<String?>(null) }
-    var metricUnits by remember { mutableStateOf(preferences.metricUnits) }
 
     val tierName = EntitlementHost.current().tierName
     val maxRuntimeMillis by produceState<Long?>(initialValue = null) {
         value = EntitlementHost.current().maxRuntimeMillis()
     }
     val runtimeDescription = when (val runtime = maxRuntimeMillis) {
-        null -> "$tierName: Unlimited (until stopped)"
+        null -> "$tierName: no time limit"
         else -> "$tierName: ${sessionLength(runtime)} per session"
+    }
+    // Time left in this session: moved here from the first page (John, 8 Dec 2026).
+    val isRunning by GpsServerService.isRunning.collectAsState()
+    val firstFixAt by GpsServerService.startTimeMillis.collectAsState()
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(isRunning) {
+        while (isRunning) {
+            now = System.currentTimeMillis()
+            delay(1000)
+        }
     }
 
     Scaffold(
@@ -89,16 +104,23 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
-            Text(
-                "How to use",
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenHowTo).padding(vertical = 8.dp),
-            )
+            SettingsButtonRow("How to use", onClick = onOpenHowTo)
+            Spacer(Modifier.height(12.dp))
             UpdateAndSuggestRows(context.applicationInfo.loadLabel(context.packageManager).toString(), AppInfo.versionName(context))
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
-            Text("Runtime")
-            Text(runtimeDescription, style = MaterialTheme.typography.bodySmall)
+            Text("Runtime", style = MaterialTheme.typography.titleMedium)
+            Text(runtimeDescription, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+            Text(
+                if (isRunning) {
+                    val left = Readouts.timeLeft(true, firstFixAt, maxRuntimeMillis, now)
+                    if (maxRuntimeMillis != null && firstFixAt == null) "Time left: $left (counts from the first position)" else "Time left: $left"
+                } else {
+                    "Time left: shows while running"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
@@ -123,23 +145,8 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text("Metric units (display only)")
-                Checkbox(
-                    checked = metricUnits,
-                    onCheckedChange = {
-                        metricUnits = it
-                        preferences.metricUnits = it
-                    },
-                )
-            }
-
             onAllowBackground?.let {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
                 OutlinedButton(onClick = it) { Text("Allow running in the background") }
                 Text(
                     "Keeps the server running when the phone saves battery.",
@@ -172,30 +179,34 @@ fun SettingsScreen(
 }
 
 /**
- * The How to use page: cards swiped sideways. Opened from the first page and from Settings.
+ * The How to use page: cards swiped sideways. Opened from Settings.
  * The card with the address and port shows this phone's own figures.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HowToScreen(preferences: AppPreferences, onBack: () -> Unit) {
-    val addresses = remember { com.trozovka.gpsserver.core.network.NetworkInterfaces.listIPv4Addresses() }
+    val addresses = remember { com.trozovka.gpsserver.core.network.NetworkInterfaces.listAddresses() }
     val cards = listOf(
         HowToCard(
             "Your phone as the GPS for OpenCPN",
             listOf(
-                "This phone sends its GPS position to OpenCPN on your laptop over Wi-Fi. " +
-                    "The ship shows on the chart as if a GPS were plugged in. No cable, no internet.",
+                "This phone sends its GPS position to OpenCPN on your laptop, by USB cable or by Wi-Fi. " +
+                    "The ship shows on the chart as if a GPS were plugged in. No internet needed.",
                 "Why: a laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture " +
                     "of where the ship is, and a way to practise chart work with OpenCPN.",
             ),
         ),
         HowToCard(
-            "Same Wi-Fi",
-            listOf("Put the phone and the laptop on the same Wi-Fi.", "The phone's own hotspot works."),
+            "Join the phone and the laptop",
+            listOf(
+                "USB cable: plug the phone into the laptop. On the phone turn on USB tethering " +
+                    "(phone Settings, search \"USB tethering\"). Mobile data can stay off.",
+                "Or Wi-Fi: the same Wi-Fi for both, or the phone's own hotspot.",
+            ),
             number = 1,
         ),
         HowToCard(
-            "Tap Start",
+            "Tap the round Start button",
             listOf(
                 "Allow Location when the phone asks.",
                 "If it asks about the battery, allow that too. This keeps it running with the screen off.",
@@ -210,7 +221,7 @@ fun HowToScreen(preferences: AppPreferences, onBack: () -> Unit) {
         HowToCard(
             "Type the address and port",
             listOf(
-                if (addresses.isEmpty()) "Address: the one shown on the first page." else "Address: ${addresses.joinToString(" or ")}",
+                if (addresses.isEmpty()) "Address: the one shown on the first page." else "Address: " + addresses.joinToString(" or ") { "${it.address} (${it.kind})" },
                 "Port: ${preferences.port}",
                 "Tick Receive Input. Leave Output unticked.",
             ),

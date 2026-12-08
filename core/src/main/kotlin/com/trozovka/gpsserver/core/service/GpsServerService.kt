@@ -64,6 +64,7 @@ class GpsServerService : Service() {
             // A location service may not be (re)started from the background without background
             // location permission. Stop quietly; the user starts it again from the app.
             Log.w(TAG, "Cannot run as a foreground service now", e)
+            _startError.value = "Could not start. Tap Start again."
             stopSelf()
             return
         }
@@ -289,7 +290,7 @@ class GpsServerService : Service() {
 
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("GPS Server for OpenCPN running")
-            .setContentText("Streaming NMEA to connected clients")
+            .setContentText("Sending the position to OpenCPN. Open the app to stop.")
             .setSmallIcon(com.trozovka.gpsserver.core.R.drawable.ic_notification)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
