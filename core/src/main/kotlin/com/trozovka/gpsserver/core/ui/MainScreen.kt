@@ -174,8 +174,9 @@ fun MainScreen(
                 )
             }
         }
-        val position: @Composable () -> Unit = {
+        val position: @Composable (Boolean) -> Unit = { compact ->
             PositionCard(
+                compact = compact,
                 lat = latestFix?.let { Readouts.latitude(it.latitude) } ?: "--",
                 lon = latestFix?.let { Readouts.longitude(it.longitude) } ?: "--",
                 heading = Readouts.heading(latestFix?.bearingDegrees),
@@ -227,16 +228,18 @@ fun MainScreen(
                         }
                     }
                 }
+                // Running: tighter spacing and smaller figures, so lamps, Lat/Lon and the address card fit
+                // the right half without scrolling (it still scrolls on smaller screens).
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (isRunning) 10.dp else 16.dp),
                     modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())
-                        .padding(start = 12.dp, top = 16.dp, end = 24.dp, bottom = 16.dp),
+                        .padding(start = 12.dp, top = if (isRunning) 8.dp else 16.dp, end = 24.dp, bottom = if (isRunning) 8.dp else 16.dp),
                 ) {
                     if (!isRunning) title()
                     error()
                     if (isRunning) {
                         lamps()
-                        position()
+                        position(true)
                     }
                     address()
                 }
@@ -245,22 +248,26 @@ fun MainScreen(
             // Upright: drawing, button, then the figures and the address, with room between them.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp),
+                verticalArrangement = Arrangement.spacedBy(if (isRunning) 16.dp else 24.dp),
                 modifier = side
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 20.dp),
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = 480.dp)) {
-                    MainDrawing(height = 120.dp)
-                    if (!isRunning) title()
+                // Running or starting: no drawing and no title, so the button, lamps, Lat/Lon and the
+                // address card fit on one screen without scrolling (A54 test, 8 Dec 2026).
+                if (!isRunning && !starting) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = 480.dp)) {
+                        MainDrawing(height = 120.dp)
+                        title()
+                    }
                 }
                 PowerButton(running = isRunning, starting = starting, size = 152.dp, onClick = onPower)
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(if (isRunning) 16.dp else 20.dp), modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
                     error()
                     if (isRunning) {
                         lamps()
-                        position()
+                        position(false)
                     }
                     address()
                 }
@@ -284,20 +291,24 @@ fun MainScreen(
 
 /** Lat/Lon and Heading, large, the only figures on the first page while running. */
 @Composable
-private fun PositionCard(lat: String, lon: String, heading: String, stale: Boolean) {
+private fun PositionCard(lat: String, lon: String, heading: String, stale: Boolean, compact: Boolean = false) {
     val valueColor = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    val big = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge
     Surface(color = SlateRaised, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 14.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 12.dp),
+        ) {
             Row(verticalAlignment = Alignment.Top) {
                 Text("Lat/Lon", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 88.dp))
                 Column {
-                    Text(lat, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, color = valueColor)
-                    Text(lon, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, color = valueColor)
+                    Text(lat, style = big, fontFamily = FontFamily.Monospace, color = valueColor)
+                    Text(lon, style = big, fontFamily = FontFamily.Monospace, color = valueColor)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Heading", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 88.dp))
-                Text(heading, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, color = valueColor)
+                Text(heading, style = big, fontFamily = FontFamily.Monospace, color = valueColor)
             }
         }
     }
