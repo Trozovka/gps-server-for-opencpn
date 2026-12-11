@@ -15,7 +15,7 @@ The phone shows no chart; it only passes the position to the laptop.
 
 Made by **John Winsome Munar**, Master Mariner ([captainmunar.com](https://captainmunar.com) · [GitHub](https://github.com/Trozovka)).
 
-Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea, laptop navigation, backup GPS, open source, GPLv3.
+Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, USB tethering, TCP, at sea, laptop navigation, backup GPS, open source, GPLv3.
 
 ---
 
@@ -23,16 +23,17 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea
 
 ### Screenshots
 
-| Idle | Running, connected | Settings / About |
+| Before Start | Running, OpenCPN connected | Settings |
 |---|---|---|
-| ![Idle](screenshots/01_main_stopped.png) | ![Running](screenshots/02_main_running.png) | ![Settings](screenshots/03_settings_about.png) |
+| ![Before Start](screenshots/01_main_stopped.png) | ![Running](screenshots/02_main_running.png) | ![Settings](screenshots/03_settings_about.png) |
 
 ### What it does
 
 - Sends your position, speed and course to OpenCPN once per second.
 - Keeps working with the phone screen locked (the direct download asks you to allow a battery exemption for this).
-- One big round Start button. While running it shows GPS and OpenCPN lamps, Lat/Lon and heading.
-- Works on Wi-Fi, phone hotspot or USB tether, and follows a new IP address by itself.
+- One big round Start button on the first page. While running the page shows a GPS lamp and an OpenCPN lamp, then Lat, Lon and Heading on their own rows (for example 14°-19.42' N, 120°-57.03' E), and the address to type into OpenCPN.
+- Works on ship or home Wi-Fi and on the phone's hotspot. USB cable with USB tethering is also offered (see the note under How to use).
+- The address list on the first page follows a new IP address by itself and says which one is USB cable, Wi-Fi or Hotspot.
 - Several laptops can use the same phone at once.
 - Free: every function works, each session lasts 2 hours, and you press Start for another one. Pro unlock (one-time, inside the app): no time limit, run it for the whole passage.
 
@@ -47,15 +48,23 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, TCP, at sea
 
 ### How to use it with OpenCPN
 
-1. Open the app. Allow the location permissions, and allow the battery exemption if the app asks for it. This keeps it
-   running with the screen off.
-2. Tap **Start**. Note the phone's IP address shown in the app.
-3. On the laptop, in OpenCPN: **Options -> Connections -> Add Connection**.
-   Type `Network`, Protocol `TCP`, Address = the phone's IP, DataPort `10110` (or the port set in the app's Settings).
-   Tick **Receive Input**. Leave Output unticked.
-4. Within a few seconds OpenCPN shows a live GPS fix.
+The same steps are in the app: Settings (top right) > How to use.
 
-The phone and laptop must be on the same network: a USB cable with USB tethering turned on in the phone, the ship Wi-Fi, or the laptop on the phone's hotspot.
+1. Join the phone and the laptop: the same Wi-Fi for both, or the laptop on the phone's hotspot.
+   Or a USB cable with USB tethering turned on in the phone (phone Settings, search "USB tethering"). Mobile data can stay off.
+2. Open the app and tap the round **Start** button. Allow Location when the phone asks.
+   If it asks about the battery, allow that too. This keeps it running with the screen off.
+3. On the laptop, in OpenCPN: **Options > Connections > Add Connection**. Choose `Network`, then `TCP`.
+4. Address = the address shown on the app's first page, DataPort `10110` (or the port set in the app's Settings).
+   Tick **Receive Input**. Leave Output unticked.
+5. Watch the two lamps on the phone. GPS green: the phone has a position (the first one can take 20 minutes or more).
+   OpenCPN green: the laptop is connected. In a few seconds the ship shows on the chart.
+
+**Address changed** (other Wi-Fi, at sea, phone restarted)? In OpenCPN: Options > Connections, select this connection,
+Edit, type the new address shown on the phone, Apply.
+
+Tested with OpenCPN 5.14 on a Windows laptop over Wi-Fi. The USB cable route (USB tethering) has not yet been
+tested into OpenCPN with a real cable.
 
 Questions or a fault to report: hello@captainmunar.com.
 
