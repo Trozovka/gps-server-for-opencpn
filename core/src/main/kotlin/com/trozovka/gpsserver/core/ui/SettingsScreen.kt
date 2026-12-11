@@ -224,6 +224,7 @@ fun HowToScreen(preferences: AppPreferences, onBack: () -> Unit) {
                 if (addresses.isEmpty()) "Address: the one shown on the first page." else "Address: " + addresses.joinToString(" or ") { "${it.address} (${it.kind})" },
                 "Port: ${preferences.port}",
                 "Tick Receive Input. Leave Output unticked.",
+                "Address changed (other Wi-Fi, at sea)? Options > Connections, select this connection, Edit, type the new address, Apply.",
             ),
             number = 4,
         ),
