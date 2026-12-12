@@ -37,8 +37,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The big round Start and Stop button, like the power button of a VPN app.
- * Night screen, stopped: a dark disc with a teal ring and a teal power sign.
- * Day screen, stopped: a filled teal disc with a white power sign (it invites the tap).
+ * Stopped: a plain disc (dark at night, white by day) with a teal ring and a teal power sign.
  * Running (both): a filled teal disc, white power sign, a light ring and a slow glow around it.
  */
 @Composable
@@ -53,8 +52,9 @@ fun PowerButton(
     val night = LocalNightScreen.current
     // Night: Teal and SlateRaised as before. Day: the darker TealBar, readable on white.
     val accent = MaterialTheme.colorScheme.primary
-    val fill by animateColorAsState(if (running || !night) accent else MaterialTheme.colorScheme.surfaceVariant, label = "fill")
-    val sign by animateColorAsState(if (running || !night) Color.White else accent, label = "sign")
+    val stoppedFill = if (night) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
+    val fill by animateColorAsState(if (running) accent else stoppedFill, label = "fill")
+    val sign by animateColorAsState(if (running) Color.White else accent, label = "sign")
     val glow = rememberInfiniteTransition(label = "glow")
     val pulse by glow.animateFloat(
         initialValue = 0f,
