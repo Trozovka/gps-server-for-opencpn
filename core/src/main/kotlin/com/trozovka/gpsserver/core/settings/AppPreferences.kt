@@ -25,11 +25,17 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_BATTERY_SCREEN_SHOWN, false)
         set(value) = prefs.edit().putBoolean(KEY_BATTERY_SCREEN_SHOWN, value).apply()
 
+    /** Night screen (dark) on or off. Off by default: the day screen (light). */
+    var nightScreen: Boolean
+        get() = prefs.getBoolean(KEY_NIGHT_SCREEN, false)
+        set(value) = prefs.edit().putBoolean(KEY_NIGHT_SCREEN, value).apply()
+
     companion object {
         private const val PREFS_NAME = "gps_server_prefs"
         private const val KEY_PORT = "port"
         private const val KEY_BOUND_ADDRESS = "bound_address"
         private const val KEY_METRIC_UNITS = "metric_units"
         private const val KEY_BATTERY_SCREEN_SHOWN = "battery_screen_shown"
+        private const val KEY_NIGHT_SCREEN = "night_screen"
     }
 }

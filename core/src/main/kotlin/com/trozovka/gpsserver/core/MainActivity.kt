@@ -1,6 +1,10 @@
 package com.trozovka.gpsserver.core
 
 import com.trozovka.gpsserver.core.ui.TrozovkaTheme
+import com.trozovka.gpsserver.core.ui.DayWhite
+import com.trozovka.gpsserver.core.ui.Slate
+import android.graphics.drawable.ColorDrawable
+import androidx.compose.ui.graphics.toArgb
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -74,12 +78,30 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Night screen (dark) or day screen (light, the default). Saved in the preferences. */
+    private var nightScreen by mutableStateOf(false)
+
+    /**
+     * The top bar is teal on both screens, so the status bar icons stay light. The bottom
+     * (navigation bar) icons sit on the page colour: light icons at night, dark icons by day.
+     * The window colour behind the page follows too, so nothing flashes in the other colour.
+     */
+    private fun applyScreenColours(night: Boolean) {
+        val transparent = android.graphics.Color.TRANSPARENT
+        // Only for old phones that cannot show dark bottom icons: a grey band behind the light ones.
+        val darkScrim = android.graphics.Color.argb(0x80, 0x1B, 0x1B, 0x1B)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(transparent),
+            navigationBarStyle = if (night) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, darkScrim),
+        )
+        window.setBackgroundDrawable(ColorDrawable(if (night) Slate.toArgb() else DayWhite.toArgb()))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The UI is always light, so keep dark status/navigation bar icons even in system dark mode.
-        val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
-        super.onCreate(savedInstanceState)
         preferences = AppPreferences(applicationContext)
+        nightScreen = preferences.nightScreen
+        applyScreenColours(nightScreen)
+        super.onCreate(savedInstanceState)
         // The button stops showing "Starting..." once the server runs or reports why it could not.
         lifecycleScope.launch {
             GpsServerService.isRunning.collect { if (it) starting = false }
@@ -88,7 +110,7 @@ class MainActivity : ComponentActivity() {
             GpsServerService.startError.collect { if (it != null) starting = false }
         }
         setContent {
-            TrozovkaTheme {
+            TrozovkaTheme(night = nightScreen) {
                 // Saveable: the page stays the same when the phone is turned or the system redraws the app.
                 var showSettings by rememberSaveable { mutableStateOf(false) }
                 // How to use opens from Settings and goes back to Settings.
@@ -103,6 +125,12 @@ class MainActivity : ComponentActivity() {
                         onBack = { showSettings = false },
                         onAllowBackground = if (canAskForBackgroundRunning()) ::openBatteryScreen else null,
                         onOpenHowTo = { showHowTo = true },
+                        nightScreen = nightScreen,
+                        onNightScreenChange = { on ->
+                            preferences.nightScreen = on
+                            nightScreen = on
+                            applyScreenColours(on)
+                        },
                     )
                 } else {
                     MainScreen(

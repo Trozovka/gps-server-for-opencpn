@@ -16,6 +16,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -69,7 +71,7 @@ private fun openOutside(context: Context, action: String, addresses: List<String
 fun SettingsButtonRow(title: String, subtitle: String? = null, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        color = SlateRaised,
+        color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
@@ -84,6 +86,34 @@ fun SettingsButtonRow(title: String, subtitle: String? = null, onClick: () -> Un
                 }
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A full-width on/off row in Settings, in the same style as [SettingsButtonRow]. A tap anywhere on the row switches it. */
+@Composable
+fun SettingsSwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Surface(
+        onClick = { onCheckedChange(!checked) },
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            // Day: the "off" switch in grey-blue, so it shows on the pale card in sunlight. Night: as Material draws it.
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                colors = if (LocalNightScreen.current) {
+                    SwitchDefaults.colors()
+                } else {
+                    SwitchDefaults.colors(uncheckedThumbColor = InkMuted, uncheckedBorderColor = InkMuted, uncheckedTrackColor = DayWhite)
+                },
+            )
         }
     }
 }

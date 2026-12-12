@@ -1,5 +1,7 @@
 package com.trozovka.gpsserver.core.ui
 
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.foundation.clickable
@@ -61,6 +63,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onAllowBackground: (() -> Unit)? = null,
     onOpenHowTo: () -> Unit = {},
+    nightScreen: Boolean = false,
+    onNightScreenChange: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     var portText by remember { mutableStateOf(preferences.port.toString()) }
@@ -107,6 +111,11 @@ fun SettingsScreen(
             SettingsButtonRow("How to use", onClick = onOpenHowTo)
             Spacer(Modifier.height(12.dp))
             UpdateAndSuggestRows(context.applicationInfo.loadLabel(context.packageManager).toString(), AppInfo.versionName(context))
+            Spacer(Modifier.height(12.dp))
+            SettingsSwitchRow("Night screen", nightScreen) { on ->
+                onNightScreenChange(on)
+                Toast.makeText(context, if (on) "Night screen on" else "Day screen on", Toast.LENGTH_SHORT).show()
+            }
             HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
             Text("Runtime", style = MaterialTheme.typography.titleMedium)
@@ -147,7 +156,11 @@ fun SettingsScreen(
 
             onAllowBackground?.let {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
-                OutlinedButton(onClick = it) { Text("Allow running in the background") }
+                // Day: a teal edge, as the second buttons of the day screen. Night: the grey edge as before.
+                OutlinedButton(
+                    onClick = it,
+                    border = BorderStroke(1.dp, if (LocalNightScreen.current) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary),
+                ) { Text("Allow running in the background") }
                 Text(
                     "Keeps the server running when the phone saves battery.",
                     style = MaterialTheme.typography.bodySmall,

@@ -32,7 +32,7 @@ fun IpPicker(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(color = SlateRaised, shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text("Type in OpenCPN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (addresses.isEmpty()) {

@@ -294,7 +294,7 @@ fun MainScreen(
 private fun PositionCard(lat: String, lon: String, heading: String, stale: Boolean, compact: Boolean = false) {
     val valueColor = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     val big = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge
-    Surface(color = SlateRaised, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 14.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 12.dp),

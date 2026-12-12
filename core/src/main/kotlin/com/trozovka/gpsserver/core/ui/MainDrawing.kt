@@ -15,12 +15,13 @@ import com.trozovka.gpsserver.core.R
 
 /**
  * The drawing at the top of the main page: the phone joined to the laptop by a cable, the laptop
- * showing the chart with the ship. It is only a picture: screen readers skip it.
+ * showing the chart with the ship. It is only a picture: screen readers skip it. The day screen has
+ * its own copy with a dark phone and laptop, so they show on white.
  */
 @Composable
 fun MainDrawing(modifier: Modifier = Modifier, height: Dp = 104.dp) {
     Image(
-        painter = painterResource(R.drawable.main_drawing),
+        painter = painterResource(if (LocalNightScreen.current) R.drawable.main_drawing else R.drawable.main_drawing_day),
         contentDescription = null,
         modifier = modifier.fillMaxWidth().padding(bottom = 8.dp).height(height),
     )

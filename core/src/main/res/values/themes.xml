@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window behind the app. White, as the day screen (the default), so a dark window does
+         not show for a moment before the page. The app sets the night colour itself when the
+         Night screen is on. -->
+    <style name="Theme.GpsServer" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>
