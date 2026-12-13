@@ -19,6 +19,16 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, USB tetheri
 
 ---
 
+## A small download, made for ship internet
+
+The whole app is **1.9 MB** (under 2 MB). Many phone apps are 50 to 150 MB, which is a lot of data on a satellite link and slow to update at sea. This one installs and updates in seconds, opens at once, and runs well on an older phone.
+
+It is small because it is written for Android itself, with no heavy app-builder layer and no advertising or tracking code inside. It needs no account and works offline.
+
+## How it is made
+
+Every change is recorded here on GitHub and checked by automated tests before a version goes out. Each release is signed, and the direct download comes with a checksum so you can check the file. The source code is open for anyone to read.
+
 ## For seafarers
 
 ### Screenshots
