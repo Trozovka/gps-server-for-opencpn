@@ -1,33 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon front layer: the location pin with the signal waves, from the 2026-12 icon
-     (white tile, teal edge). The launcher gives the shape, so the tile itself is left out here.
-     The drawing (256 units) is scaled and centred to stay inside the 66 dp safe circle of 108 dp. -->
+<!-- Launcher icon front layer: white drawing of the 2026-12 icon set, kept inside the safe circle. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <group
-        android:scaleX="0.28"
-        android:scaleY="0.28"
-        android:translateX="16.76"
-        android:translateY="17.46">
-        <path
-            android:fillColor="#E6F2F0"
-            android:strokeColor="#00695C"
-            android:strokeWidth="10"
-            android:strokeLineJoin="round"
-            android:pathData="M104,44a56,56 0 0,1 56,56c0,40 -56,104 -56,104s-56,-64 -56,-104a56,56 0 0,1 56,-56z" />
-        <path
-            android:fillColor="#FF8A65"
-            android:pathData="M83,100a21,21 0 1,0 42,0a21,21 0 1,0 -42,0z" />
-        <path
-            android:fillColor="#00695C"
-            android:pathData="M152,176a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z" />
-        <path
-            android:strokeColor="#00695C"
-            android:strokeWidth="10"
-            android:strokeLineCap="round"
-            android:pathData="M184,152A34,34 0 0,1 184,200M201,135A58,58 0 0,1 201,217" />
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="1024" android:viewportHeight="1024">
+    <group android:pivotX="512" android:pivotY="512" android:scaleX="0.8" android:scaleY="0.8">
+        <group android:translateX="24" android:translateY="-12" android:scaleX="1" android:scaleY="1">
+            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M400 830C290 690 250 600 250 500A150 150 0 1 1 550 500C550 600 510 690 400 830ZM400 438A62 62 0 1 0 400 562A62 62 0 1 0 400 438Z" />
+            <path android:strokeColor="#FFA7DCD4" android:strokeWidth="48" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M529 316A225 225 0 0 1 617 558M581 242A315 315 0 0 1 704 582" />
+        </group>
     </group>
 </vector>
