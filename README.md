@@ -2,16 +2,11 @@
 
 An independent app for use with OpenCPN, not made by the OpenCPN project. Formerly "OpenCPN GPS Server Free".
 
-**Your phone as the GPS for OpenCPN.** This phone sends its GPS position to OpenCPN on your laptop, by USB cable (USB tethering) or by Wi-Fi. The ship shows on the chart as if a GPS were plugged in. No internet needed.
+**Your phone as the GPS for OpenCPN.** This phone sends its GPS position to OpenCPN on your laptop, by USB cable (USB tethering) or by Wi-Fi. The ship shows on the chart as if a GPS were plugged in. No internet needed and no USB GPS puck needed. The phone shows no chart; it only passes the position to the laptop.
 
 **Why it matters.** A laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture of where the ship is, and a way to practise chart work with OpenCPN.
 
-One app, open source (GPLv3). Free with 2-hour sessions, and you can start another session any time. A one-time Pro unlock inside the app removes the time limit.
-
-Use your Android phone as the GPS for OpenCPN on your laptop, by USB cable or Wi-Fi. No USB GPS puck needed.
-
-The phone sends its position to the laptop. OpenCPN shows your ship on the chart as if a GPS were plugged in.
-The phone shows no chart; it only passes the position to the laptop.
+One app, open source (GPLv3). Free: every function works, each session lasts 2 hours, and you press Start for another one any time. A one-time Pro unlock inside the app removes the time limit, so you can run it for the whole passage.
 
 Made by **John Winsome Munar**, Master Mariner ([captainmunar.com](https://captainmunar.com) · [GitHub](https://github.com/Trozovka)).
 
@@ -19,33 +14,7 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, USB tetheri
 
 ---
 
-## A small download, made for ship internet
-
-The whole app is **1.9 MB** (under 2 MB). Many phone apps are far bigger, which uses a good part of a data allowance at sea. This one can be installed and updated even on a slow link, opens at once, and suits an older or cheaper phone.
-
-It is small because it is written for Android itself, so the phone already has everything it needs. It carries no advertising and no tracking code, and it needs no account.
-
-## How it is made
-
-Every change is recorded here on GitHub. Automated tests run before a version goes out. Each release is signed, and the direct download comes with a checksum so you can confirm the file is the one I published. The source code is here for anyone to read.
-
 ## For seafarers
-
-### Screenshots
-
-| Before Start | Running, OpenCPN connected | Settings |
-|---|---|---|
-| ![Before Start](screenshots/01_main_stopped.png) | ![Running](screenshots/02_main_running.png) | ![Settings](screenshots/03_settings_about.png) |
-
-### What it does
-
-- Sends your position, speed and course to OpenCPN once per second.
-- Keeps working with the phone screen locked (the direct download asks you to allow a battery exemption for this).
-- One big round Start button on the first page. While running the page shows a GPS lamp and an OpenCPN lamp, then Lat, Lon and Heading on their own rows (for example 14°-19.42' N, 120°-57.03' E), and the address to type into OpenCPN.
-- Works on ship or home Wi-Fi and on the phone's hotspot. USB cable with USB tethering is also offered (see the note under How to use).
-- The address list on the first page follows a new IP address by itself and says which one is USB cable, Wi-Fi or Hotspot.
-- Several laptops can use the same phone at once.
-- Free: every function works, each session lasts 2 hours, and you press Start for another one. Pro unlock (one-time, inside the app): no time limit, run it for the whole passage.
 
 ### Get the app
 
@@ -54,7 +23,9 @@ Every change is recorded here on GitHub. Automated tests run before a version go
   **[GitHub Releases](https://github.com/Trozovka/gps-server-for-opencpn/releases)**, also reached from
   [captainmunar.com](https://captainmunar.com). Android asks you to allow installs from this source the first
   time. That is normal for a download outside Google Play. The Pro unlock is bought through Google Play, so the
-  direct download has the free features: every function, in 2-hour sessions.
+  direct download has the free features.
+
+Questions or a fault to report: hello@captainmunar.com.
 
 ### How to use it with OpenCPN
 
@@ -76,7 +47,27 @@ Edit, type the new address shown on the phone, Apply.
 Tested with OpenCPN 5.14 on a Windows laptop over Wi-Fi. The USB cable route (USB tethering) has not yet been
 tested into OpenCPN with a real cable.
 
-Questions or a fault to report: hello@captainmunar.com.
+### What it does
+
+- Sends your position, speed and course to OpenCPN once per second.
+- Keeps working with the phone screen locked (the direct download asks you to allow a battery exemption for this).
+- One big round Start button on the first page. While running the page shows a GPS lamp and an OpenCPN lamp, then Lat, Lon and Heading on their own rows (for example 14°-19.42' N, 120°-57.03' E), and the address to type into OpenCPN.
+- The address list on the first page follows a new IP address by itself and says which one is USB cable, Wi-Fi or Hotspot.
+- Several laptops can use the same phone at once.
+
+### Screenshots
+
+| Before Start | Running, OpenCPN connected | Settings |
+|---|---|---|
+| ![Before Start](screenshots/01_main_stopped.png) | ![Running](screenshots/02_main_running.png) | ![Settings](screenshots/03_settings_about.png) |
+
+### A small download, made for ship internet
+
+The whole app is **1.9 MB** (under 2 MB). Many phone apps are far bigger, which uses a good part of a data allowance at sea. This one can be installed and updated even on a slow link, opens at once, and suits an older or cheaper phone. It is small because it is written for Android itself, so the phone already has everything it needs. It carries no advertising and no tracking code, and it needs no account.
+
+### How it is made
+
+Every change is recorded here on GitHub. Automated tests run before a version goes out. Each release is signed, and the direct download comes with a checksum so you can confirm the file is the one I published. The source code is here for anyone to read.
 
 ---
 
@@ -120,7 +111,7 @@ cannot be bought in it; see the licence note below.
   direct-download build, without billing). Internal package names still say `lite`; they are kept so
   existing installs keep updating.
 - minSdk 26, target latest stable Android API.
-- Not a fork. Existing GPS-relay apps (e.g. [gpsdRelay](https://github.com/project-kaat/gpsdRelay)) were looked
+- Existing GPS-relay apps (e.g. [gpsdRelay](https://github.com/project-kaat/gpsdRelay)) were looked
   at, but they connect to a gpsd server instead of hosting a TCP server, so nothing was reused.
 
 ### Why background location
