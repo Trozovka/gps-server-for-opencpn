@@ -82,6 +82,23 @@ val LocalNightScreen = staticCompositionLocalOf { false }
 @Composable
 fun TrozovkaTheme(night: Boolean = false, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalNightScreen provides night) {
-        MaterialTheme(colorScheme = if (night) TrozovkaDark else TrozovkaDay, content = content)
+        MaterialTheme(colorScheme = if (night) TrozovkaDark else TrozovkaDay) { TabletFit(content) }
     }
+}
+
+/**
+ * Tablets: the screens were laid out for a phone, so on a big screen they looked thin and empty.
+ * Here everything is drawn larger (as if the screen were about 480 dp wide), so a tablet shows
+ * the same screen as a phone, only bigger. Phones are not touched.
+ */
+@Composable
+fun TabletFit(content: @Composable () -> Unit) {
+    val sw = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp
+    if (sw < 600) { content(); return }
+    val k = (sw / 480f).coerceIn(1f, 1.7f)
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density * k, d.fontScale),
+        content = content,
+    )
 }
