@@ -65,6 +65,8 @@ tested into OpenCPN with a real cable.
 
 The whole app is **1.9 MB** (under 2 MB). Many phone apps are far bigger, which uses a good part of a data allowance at sea. This one can be installed and updated even on a slow link, opens at once, and suits an older or cheaper phone. It is small because it is written for Android itself, so the phone already has everything it needs. It carries no advertising and no tracking code, and it needs no account.
 
+Why the apps are small: [captainmunar.com/small-apps-for-ship-internet.html](https://captainmunar.com/small-apps-for-ship-internet.html)
+
 ### How it is made
 
 Every change is recorded here on GitHub. Automated tests run before a version goes out. Each release is signed, and the direct download comes with a checksum so you can confirm the file is the one I published. The source code is here for anyone to read.
