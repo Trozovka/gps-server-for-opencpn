@@ -18,7 +18,7 @@ Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, USB tetheri
 
 ### Get the app
 
-- **Google Play:** the app is in closed testing now and opens to everyone when Google approves it. The link will be put here and on [captainmunar.com](https://captainmunar.com).
+- **Google Play:** [Get it on Google Play](https://play.google.com/store/apps/details?id=com.trozovka.gpsserver.play).
 - **Direct download, for phones without Google Play:** the APK is on
   **[GitHub Releases](https://github.com/Trozovka/gps-server-for-opencpn/releases)**, also reached from
   [captainmunar.com](https://captainmunar.com). Android asks you to allow installs from this source the first
