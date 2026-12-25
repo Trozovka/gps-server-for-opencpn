@@ -2,6 +2,7 @@ package com.trozovka.gpsserver.core.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,6 +33,12 @@ class AppPagesTest {
         assertFalse(AppPages.isPlayBuild("com.trozovka.playground"))
         assertFalse(AppPages.isPlayBuild("com.trozovka.gpsserver.play.debug"))
         assertFalse(AppPages.isPlayBuild(""))
+    }
+
+    @Test
+    fun supportLineOnlyInTheDirectDownloadBuild() {
+        assertEquals("https://captainmunar.com/support/", AppPages.supportPage("com.trozovka.gpsserver.lite"))
+        assertNull(AppPages.supportPage("com.trozovka.gpsserver.play"))
     }
 
     @Test

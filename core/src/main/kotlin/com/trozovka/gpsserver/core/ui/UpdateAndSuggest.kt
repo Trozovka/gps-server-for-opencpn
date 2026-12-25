@@ -40,6 +40,12 @@ object AppPages {
     /** The Google Play build is the one whose package name ends in ".play". */
     fun isPlayBuild(packageName: String): Boolean = packageName.endsWith(".play")
 
+    /** The support page (GitHub Sponsors and Ko-fi), one address that never goes stale. */
+    const val SUPPORT_PAGE = "https://captainmunar.com/support/"
+
+    /** Null in the Google Play build, so that build shows no support line (Play payment rules). */
+    fun supportPage(packageName: String): String? = if (isPlayBuild(packageName)) null else SUPPORT_PAGE
+
     /** The pages to try, in order. The first one the phone can open is used. */
     fun updatePages(packageName: String): List<String> =
         if (isPlayBuild(packageName)) {

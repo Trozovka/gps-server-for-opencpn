@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 fun AboutLink(label: String, shown: String, uri: String, style: TextStyle = LocalTextStyle.current) {
     val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("$label ", style = style)
+        if (label.isNotEmpty()) Text("$label ", style = style)
         Text(
             shown,
             style = style,
@@ -46,4 +46,12 @@ fun AboutLink(label: String, shown: String, uri: String, style: TextStyle = Loca
 fun AboutWebsiteAndEmail(style: TextStyle = LocalTextStyle.current) {
     AboutLink("Website:", "captainmunar.com", "https://captainmunar.com", style)
     AboutLink("Email:", "hello@captainmunar.com", "mailto:hello@captainmunar.com", style)
+    AboutSupportLink(style)
+}
+
+/** "Support this app", opens captainmunar.com/support/. Direct-download build only; the Play build shows nothing. */
+@Composable
+fun AboutSupportLink(style: TextStyle = LocalTextStyle.current) {
+    val page = AppPages.supportPage(LocalContext.current.packageName) ?: return
+    AboutLink("", "Support this app", page, style)
 }
