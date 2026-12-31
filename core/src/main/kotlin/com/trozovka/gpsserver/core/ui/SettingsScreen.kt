@@ -182,7 +182,8 @@ fun SettingsScreen(
             Text("GitHub: github.com/Trozovka", style = MaterialTheme.typography.bodyMedium)
             // The one place the app carries this note.
             Text(
-                "A backup and practice GPS source. Not a certified navigation input; do not make it your only means of fixing the position.",
+                "For personal use and practice only. Not approved equipment and never a back-up for the ship's own. " +
+                    "An independent app, not made by the OpenCPN project.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 12.dp),
@@ -205,8 +206,10 @@ fun HowToScreen(preferences: AppPreferences, onBack: () -> Unit) {
             listOf(
                 "This phone sends its GPS position to OpenCPN on your laptop, by USB cable or by Wi-Fi. " +
                     "The ship shows on the chart as if a GPS were plugged in. No internet needed.",
-                "Why: a laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture " +
-                    "of where the ship is, and a way to practise chart work with OpenCPN.",
+                "Why: a laptop has no GPS of its own. With this, OpenCPN on your own laptop shows where the phone is, " +
+                    "for practising chart work and for following the voyage off watch.",
+                "It is for personal use only, where the company's rules allow. The phone and the ship's receiver " +
+                    "hear the same satellites, so when the two agree it proves little.",
             ),
         ),
         HowToCard(
