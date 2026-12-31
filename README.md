@@ -4,13 +4,13 @@ An independent app for use with OpenCPN, not made by the OpenCPN project. Former
 
 **Your phone as the GPS for OpenCPN.** This phone sends its GPS position to OpenCPN on your laptop, by USB cable (USB tethering) or by Wi-Fi. The ship shows on the chart as if a GPS were plugged in. No internet needed and no USB GPS puck needed. The phone shows no chart; it only passes the position to the laptop.
 
-**Why it matters.** A laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture of where the ship is, and a way to practise chart work with OpenCPN.
+**Why it matters.** A laptop has no GPS of its own. With this, OpenCPN on your own laptop shows where the phone is, for practising chart work and for following the voyage off watch. It is for personal use only, where the company's rules allow. The phone and the ship's receiver hear the same satellites, so when the two agree it proves little.
 
 One app, open source (GPLv3). Free: every function works, each session lasts 2 hours, and you press Start for another one any time. A one-time Pro unlock inside the app removes the time limit, so you can run it for the whole passage.
 
 Made by **John Winsome Munar**, Master Mariner ([captainmunar.com](https://captainmunar.com) · [GitHub](https://github.com/Trozovka)).
 
-Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, USB tethering, TCP, at sea, laptop navigation, backup GPS, open source, GPLv3.
+Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, USB tethering, TCP, at sea, laptop navigation, open source, GPLv3.
 
 ---
 
@@ -141,4 +141,4 @@ A changed version must use its own name and its own icon, so users can tell it f
 
 Not a fork of, or derived from, any other project's source. See also the [NOTICE](NOTICE) file.
 
-<sub>Note: A backup and practice GPS source. Not a certified navigation input; do not make it your only means of fixing the position. An independent app, not made by the OpenCPN project.</sub>
+<sub>Note: For personal use and practice only. Not approved equipment and never a back-up for the ship's own. An independent app, not made by the OpenCPN project.</sub>
