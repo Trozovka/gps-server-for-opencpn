@@ -49,4 +49,14 @@ class AppPagesTest {
             AppPages.suggestionMail("GPS Server for OpenCPN", "1.2.3"),
         )
     }
+
+    /** Reads the package name each build really gets from its Gradle file, so a changed name cannot bring the line into the Play build. */
+    private fun applicationId(gradleFile: String): String =
+        Regex("applicationId\\s*=\\s*\"([^\"]+)\"").find(java.io.File(gradleFile).readText())!!.groupValues[1]
+
+    @Test
+    fun supportLineFollowsTheRealPackageNames() {
+        assertEquals("https://captainmunar.com/support/", AppPages.supportPage(applicationId("../app/build.gradle.kts")))
+        assertNull(AppPages.supportPage(applicationId("../play/build.gradle.kts")))
+    }
 }
