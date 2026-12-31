@@ -9,10 +9,10 @@ import kotlin.math.abs
  */
 object Readouts {
 
-    /** As on a chart and in PocketVDR: 14.3237 -> "14°-19.42' N". */
+    /** As on a chart and in PocketVDR: 12.3237 -> "12°-19.42' N". */
     fun latitude(degrees: Double): String = degreesMinutes(degrees, 2, if (degrees >= 0) "N" else "S")
 
-    /** 120.9505 -> "120°-57.03' E". */
+    /** 130.9505 -> "130°-57.03' E". */
     fun longitude(degrees: Double): String = degreesMinutes(degrees, 3, if (degrees >= 0) "E" else "W")
 
     private fun degreesMinutes(value: Double, degreeDigits: Int, hemisphere: String): String {

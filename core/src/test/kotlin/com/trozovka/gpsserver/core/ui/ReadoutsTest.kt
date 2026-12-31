@@ -6,8 +6,8 @@ import org.junit.Test
 class ReadoutsTest {
     @Test
     fun sameFormatAsPocketVdr() {
-        assertEquals("14°-19.42' N", Readouts.latitude(14 + 19.42 / 60))
-        assertEquals("120°-57.03' E", Readouts.longitude(120 + 57.03 / 60))
+        assertEquals("12°-19.42' N", Readouts.latitude(12 + 19.42 / 60))
+        assertEquals("130°-57.03' E", Readouts.longitude(130 + 57.03 / 60))
         assertEquals("00°-00.00' N", Readouts.latitude(0.0))
         assertEquals("00°-00.00' N", Readouts.latitude(-0.0))
         assertEquals("000°-00.00' E", Readouts.longitude(0.0))
@@ -22,9 +22,9 @@ class ReadoutsTest {
 
     @Test
     fun minutesNeverShowSixty() {
-        assertEquals("15°-00.00' N", Readouts.latitude(14 + 59.995 / 60))
-        assertEquals("121°-00.00' W", Readouts.longitude(-(120 + 59.999 / 60)))
-        assertEquals("14°-59.99' N", Readouts.latitude(14 + 59.994 / 60))
+        assertEquals("13°-00.00' N", Readouts.latitude(12 + 59.995 / 60))
+        assertEquals("131°-00.00' W", Readouts.longitude(-(130 + 59.999 / 60)))
+        assertEquals("12°-59.99' N", Readouts.latitude(12 + 59.994 / 60))
     }
 
     @Test
@@ -33,8 +33,8 @@ class ReadoutsTest {
         try {
             for (locale in listOf(java.util.Locale.GERMANY, java.util.Locale.forLanguageTag("ar-EG"), java.util.Locale.forLanguageTag("fa-IR"))) {
                 java.util.Locale.setDefault(locale)
-                assertEquals("14°-19.42' N", Readouts.latitude(14 + 19.42 / 60))
-                assertEquals("120°-57.03' E", Readouts.longitude(120 + 57.03 / 60))
+                assertEquals("12°-19.42' N", Readouts.latitude(12 + 19.42 / 60))
+                assertEquals("130°-57.03' E", Readouts.longitude(130 + 57.03 / 60))
                 assertEquals("007°", Readouts.heading(7f))
                 assertEquals("1:00:00", Readouts.timeLeft(true, 0L, 3_600_000L, 0L))
             }

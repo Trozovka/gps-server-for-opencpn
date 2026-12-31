@@ -51,7 +51,7 @@ tested into OpenCPN with a real cable.
 
 - Sends your position, speed and course to OpenCPN once per second.
 - Keeps working with the phone screen locked (the direct download asks you to allow a battery exemption for this).
-- One big round Start button on the first page. While running the page shows a GPS lamp and an OpenCPN lamp, then Lat, Lon and Heading on their own rows (for example 14°-19.42' N, 120°-57.03' E), and the address to type into OpenCPN.
+- One big round Start button on the first page. While running the page shows a GPS lamp and an OpenCPN lamp, then Lat, Lon and Heading on their own rows (for example 12°-19.42' N, 130°-57.03' E), and the address to type into OpenCPN.
 - The address list on the first page follows a new IP address by itself and says which one is USB cable, Wi-Fi or Hotspot.
 - Several laptops can use the same phone at once.
 
