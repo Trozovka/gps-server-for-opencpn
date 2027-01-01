@@ -54,6 +54,8 @@ tested into OpenCPN with a real cable.
 - One big round Start button on the first page. While running the page shows a GPS lamp and an OpenCPN lamp, then Lat, Lon and Heading on their own rows (for example 05°-12.30' N, 082°-45.10' E), and the address to type into OpenCPN.
 - The address list on the first page follows a new IP address by itself and says which one is USB cable, Wi-Fi or Hotspot.
 - Several laptops can use the same phone at once.
+- Position from satellites only. If GPS is lost for 20 seconds, the position is marked invalid.
+- The port can be changed in Settings. Night screen.
 
 ### Screenshots
 
