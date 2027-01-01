@@ -12,6 +12,24 @@ Made by **John Winsome Munar**, Master Mariner ([captainmunar.com](https://capta
 
 Keywords: OpenCPN, GPS, NMEA 0183, Android, phone as GPS, Wi-Fi GPS, USB tethering, TCP, at sea, laptop navigation, open source, GPLv3.
 
+## What GPS Server for OpenCPN does
+
+GPS Server for OpenCPN sends your Android phone's GPS position to OpenCPN on your own laptop.
+
+- By USB cable, by Wi-Fi or by the phone's own hotspot. No internet needed.
+- Position, speed and course once a second, as NMEA sentences over TCP, port 10110.
+- Two lamps show that the GPS has a position and that OpenCPN is connected.
+- The address to type in OpenCPN stands on the screen. If it changes, type the new one in OpenCPN.
+- Position from satellites only. When it is older than 20 seconds it is marked invalid, the old one is not repeated.
+- Several laptops at the same time. It goes on when the screen is locked.
+- Latitude, longitude and heading in large figures on the phone. Night screen. Less than 2 MB, open source.
+
+If you like to follow the voyage from your cabin, this is the cable you did not pack.
+
+For personal use and practice only, never for the navigation of the ship. An independent app, not made by the OpenCPN project. Free for 2 hours each time; Pro takes the limit away with one payment.
+
+<img src="docs/what-it-does.png" width="520" alt="What GPS Server for OpenCPN does, in short. The same points stand in the text above.">
+
 ---
 
 ## For seafarers
