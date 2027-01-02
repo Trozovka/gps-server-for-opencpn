@@ -1,6 +1,7 @@
 package com.trozovka.gpsserver.core.ui
 
 import android.os.SystemClock
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -60,7 +62,7 @@ import kotlinx.coroutines.delay
 
 /**
  * The first page. Stopped: the drawing, the big round Start button and what to type into OpenCPN.
- * Running: the same page, the button turns teal, and Lat/Lon and Heading show. No other page opens.
+ * Running: the same page, the button turns green, and Lat/Lon and Heading show. No other page opens.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -129,10 +131,11 @@ fun MainScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
+                modifier = Modifier.background(BarBrush),
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(appLabel, fontWeight = FontWeight.Bold)
-                        Text("v$versionName", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.8f))
+                        Text("v$versionName", style = MaterialTheme.typography.labelSmall, color = Color.White)
                     }
                 },
                 actions = {
@@ -141,7 +144,7 @@ fun MainScreen(
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = TealBar, titleContentColor = Color.White, actionIconContentColor = Color.White,
+                    containerColor = Color.Transparent, titleContentColor = Color.White, actionIconContentColor = Color.White,
                 ),
             )
         },
@@ -162,7 +165,7 @@ fun MainScreen(
             }
         }
         val lamps: @Composable () -> Unit = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusLine(on = gpsOn, text = "GPS: $gpsStatus")
                 StatusLine(
                     on = clients.isNotEmpty(),
@@ -207,7 +210,9 @@ fun MainScreen(
         }
 
         val cfg = LocalConfiguration.current
-        val side = Modifier.padding(padding).windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+        // The sky of the icon at the top of the page, fading into the page.
+        val sky = if (LocalNightScreen.current) Color(0xFF12384A) else Color(0xFFBFE8F1)
+        val side = Modifier.background(Brush.verticalGradient(listOf(sky, MaterialTheme.colorScheme.background))).padding(padding).windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
         if (cfg.screenWidthDp > cfg.screenHeightDp && cfg.screenWidthDp >= 560) {
             // Phone held sideways: the button on the left half, the words on the right half.
             Row(modifier = side.fillMaxSize()) {
@@ -294,7 +299,7 @@ fun MainScreen(
 private fun PositionCard(lat: String, lon: String, heading: String, stale: Boolean, compact: Boolean = false) {
     val valueColor = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     val big = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 14.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 12.dp),
@@ -321,9 +326,9 @@ private fun StatusLine(on: Boolean, text: String) {
         Box(
             modifier = Modifier
                 .padding(end = 10.dp)
-                .size(12.dp)
+                .size(14.dp)
                 .clip(CircleShape)
-                .background(if (on) Color(0xFF2E7D32) else Color(0xFFC62828)),
+                .background(if (on) Color(0xFF2FA84F) else Color(0xFFE53935)),
         )
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }

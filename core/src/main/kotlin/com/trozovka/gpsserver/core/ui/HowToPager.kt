@@ -1,5 +1,6 @@
 package com.trozovka.gpsserver.core.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -65,10 +66,14 @@ fun HowToPager(cards: List<HowToCard>, onDone: () -> Unit, modifier: Modifier = 
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(16.dp), modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+                Surface(color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
                     val words: @Composable () -> Unit = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            card.number?.let { Text("$it", fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) }
+                            card.number?.let {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp).clip(CircleShape).background(Badge.Steps[(it - 1) % Badge.Steps.size])) {
+                                    Text("$it", fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
+                                }
+                            }
                             Text(card.title, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold)
                         }
                         card.lines.forEach { Text(it, fontSize = 16.sp, lineHeight = 22.sp) }

@@ -1,8 +1,8 @@
 package com.trozovka.gpsserver.core
 
 import com.trozovka.gpsserver.core.ui.TrozovkaTheme
-import com.trozovka.gpsserver.core.ui.DayWhite
-import com.trozovka.gpsserver.core.ui.Slate
+import com.trozovka.gpsserver.core.ui.DayPage
+import com.trozovka.gpsserver.core.ui.NightPage
 import android.graphics.drawable.ColorDrawable
 import androidx.compose.ui.graphics.toArgb
 import android.Manifest
@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
     private var nightScreen by mutableStateOf(false)
 
     /**
-     * The top bar is teal on both screens, so the status bar icons stay light. The bottom
+     * The top bar is the app colour on both screens, so the status bar icons stay light. The bottom
      * (navigation bar) icons sit on the page colour: light icons at night, dark icons by day.
      * The window colour behind the page follows too, so nothing flashes in the other colour.
      */
@@ -94,7 +94,7 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(transparent),
             navigationBarStyle = if (night) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, darkScrim),
         )
-        window.setBackgroundDrawable(ColorDrawable(if (night) Slate.toArgb() else DayWhite.toArgb()))
+        window.setBackgroundDrawable(ColorDrawable(if (night) NightPage.toArgb() else DayPage.toArgb()))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

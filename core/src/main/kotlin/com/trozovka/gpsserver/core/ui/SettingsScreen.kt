@@ -1,6 +1,10 @@
 package com.trozovka.gpsserver.core.ui
 
 import android.widget.Toast
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.TopAppBarDefaults
@@ -92,7 +96,8 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = TealBar, titleContentColor = Color.White, navigationIconContentColor = Color.White),
+                modifier = Modifier.background(BarBrush),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, titleContentColor = Color.White, navigationIconContentColor = Color.White),
                 title = { Text("Settings") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -108,17 +113,17 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
-            SettingsButtonRow("How to use", onClick = onOpenHowTo)
+            SettingsButtonRow("How to use", icon = Icons.Filled.Info, badge = Badge.Blue, onClick = onOpenHowTo)
             Spacer(Modifier.height(12.dp))
             UpdateAndSuggestRows(context.applicationInfo.loadLabel(context.packageManager).toString(), AppInfo.versionName(context))
             Spacer(Modifier.height(12.dp))
-            SettingsSwitchRow("Night screen", nightScreen) { on ->
+            SettingsSwitchRow("Night screen", nightScreen, icon = Icons.Filled.Star, badge = Badge.Violet) { on ->
                 onNightScreenChange(on)
                 Toast.makeText(context, if (on) "Night screen on" else "Day screen on", Toast.LENGTH_SHORT).show()
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
-
-            Text("Runtime", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(12.dp))
+            SettingsCard {
+            Text("Runtime", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text(runtimeDescription, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
             Text(
                 if (isRunning) {
@@ -130,8 +135,8 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+            }
+            Spacer(Modifier.height(16.dp))
 
             OutlinedTextField(
                 value = portText,
@@ -156,7 +161,7 @@ fun SettingsScreen(
 
             onAllowBackground?.let {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
-                // Day: a teal edge, as the second buttons of the day screen. Night: the grey edge as before.
+                // Day: a cyan edge, as the second buttons of the day screen. Night: the grey edge as before.
                 OutlinedButton(
                     onClick = it,
                     border = BorderStroke(1.dp, if (LocalNightScreen.current) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary),
@@ -169,9 +174,9 @@ fun SettingsScreen(
 
             EntitlementHost.current().SettingsExtras()
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
-
-            Text("About", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(16.dp))
+            SettingsCard {
+            Text("About", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text(
                 "${context.applicationInfo.loadLabel(context.packageManager)}${if (tierName.equals("Free", ignoreCase = true)) "" else " $tierName"} v${AppInfo.versionName(context)}",
                 style = MaterialTheme.typography.bodyMedium,
@@ -188,6 +193,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 12.dp),
             )
+            }
         }
     }
 }
@@ -263,7 +269,8 @@ fun HowToScreen(preferences: AppPreferences, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = TealBar, titleContentColor = Color.White, navigationIconContentColor = Color.White),
+                modifier = Modifier.background(BarBrush),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, titleContentColor = Color.White, navigationIconContentColor = Color.White),
                 title = { Text("How to use") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
