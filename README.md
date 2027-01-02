@@ -23,6 +23,7 @@ GPS Server for OpenCPN sends your Android phone's GPS position to OpenCPN on you
 - Position from satellites only. When it is older than 20 seconds it is marked invalid, the old one is not repeated.
 - Several laptops at the same time. It goes on when the screen is locked.
 - Latitude, longitude and heading in large figures on the phone. Night screen. Less than 2 MB, open source.
+- **New:** a new look, by day and by night, with a new icon (1.2.0).
 
 If you like to follow the voyage from your cabin, this is the cable you did not pack.
 
