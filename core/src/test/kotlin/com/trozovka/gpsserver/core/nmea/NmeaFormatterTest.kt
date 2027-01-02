@@ -112,8 +112,8 @@ class NmeaFormatterTest {
 
     @Test
     fun `minutes never round up to sixty`() {
-        val fix = sampleFix().copy(latitude = 13.99999999, longitude = -120.99999999)
-        assertTrue(NmeaFormatter.rmc(fix).contains(",1400.0000,N,12100.0000,W,"))
+        val fix = sampleFix().copy(latitude = 12.99999999, longitude = -130.99999999)
+        assertTrue(NmeaFormatter.rmc(fix).contains(",1300.0000,N,13100.0000,W,"))
     }
 
     private fun assertSelfConsistentChecksum(sentence: String) {

@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon front layer: white drawing of the 2026-12 icon set, kept inside the safe circle. -->
+<!-- Launcher icon, front layer, inside the safe circle (January 2027). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="1024" android:viewportHeight="1024">
-    <group android:pivotX="512" android:pivotY="512" android:scaleX="0.8" android:scaleY="0.8">
-        <group android:translateX="24" android:translateY="-12" android:scaleX="1" android:scaleY="1">
-            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M400 830C290 690 250 600 250 500A150 150 0 1 1 550 500C550 600 510 690 400 830ZM400 438A62 62 0 1 0 400 562A62 62 0 1 0 400 438Z" />
-            <path android:strokeColor="#FFA7DCD4" android:strokeWidth="48" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M529 316A225 225 0 0 1 617 558M581 242A315 315 0 0 1 704 582" />
-        </group>
+    <group android:pivotX="512" android:pivotY="512" android:scaleX="0.66" android:scaleY="0.66">
+        <group android:translateX="512" android:translateY="560"><path android:pathData="M0 330C-60 210 -215 60 -215 -95A215 215 0 1 1 215 -95C215 60 60 210 0 330Z" android:fillColor="#FFFFFFFF" /><path android:pathData="M-88 -95a88 88 0 1 0 176 0a88 88 0 1 0 -176 0Z" android:fillColor="#FF067389" /></group>
+        <path android:pathData="M262 230A330 330 0 0 0 262 620" android:strokeColor="#FFFFC933" android:strokeWidth="76" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M762 230A330 330 0 0 1 762 620" android:strokeColor="#FFFFC933" android:strokeWidth="76" android:strokeLineCap="round" android:strokeLineJoin="round" />
     </group>
 </vector>

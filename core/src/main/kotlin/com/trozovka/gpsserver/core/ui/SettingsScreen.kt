@@ -1,6 +1,10 @@
 package com.trozovka.gpsserver.core.ui
 
 import android.widget.Toast
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.TopAppBarDefaults
@@ -92,7 +96,8 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = TealBar, titleContentColor = Color.White, navigationIconContentColor = Color.White),
+                modifier = Modifier.background(BarBrush),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, titleContentColor = Color.White, navigationIconContentColor = Color.White),
                 title = { Text("Settings") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -108,17 +113,17 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
-            SettingsButtonRow("How to use", onClick = onOpenHowTo)
+            SettingsButtonRow("How to use", icon = Icons.Filled.Info, badge = Badge.Blue, onClick = onOpenHowTo)
             Spacer(Modifier.height(12.dp))
             UpdateAndSuggestRows(context.applicationInfo.loadLabel(context.packageManager).toString(), AppInfo.versionName(context))
             Spacer(Modifier.height(12.dp))
-            SettingsSwitchRow("Night screen", nightScreen) { on ->
+            SettingsSwitchRow("Night screen", nightScreen, icon = Icons.Filled.Star, badge = Badge.Violet) { on ->
                 onNightScreenChange(on)
                 Toast.makeText(context, if (on) "Night screen on" else "Day screen on", Toast.LENGTH_SHORT).show()
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
-
-            Text("Runtime", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(12.dp))
+            SettingsCard {
+            Text("Runtime", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text(runtimeDescription, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
             Text(
                 if (isRunning) {
@@ -130,8 +135,8 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+            }
+            Spacer(Modifier.height(16.dp))
 
             OutlinedTextField(
                 value = portText,
@@ -156,7 +161,7 @@ fun SettingsScreen(
 
             onAllowBackground?.let {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
-                // Day: a teal edge, as the second buttons of the day screen. Night: the grey edge as before.
+                // Day: a cyan edge, as the second buttons of the day screen. Night: the grey edge as before.
                 OutlinedButton(
                     onClick = it,
                     border = BorderStroke(1.dp, if (LocalNightScreen.current) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary),
@@ -169,9 +174,9 @@ fun SettingsScreen(
 
             EntitlementHost.current().SettingsExtras()
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
-
-            Text("About", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(16.dp))
+            SettingsCard {
+            Text("About", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text(
                 "${context.applicationInfo.loadLabel(context.packageManager)}${if (tierName.equals("Free", ignoreCase = true)) "" else " $tierName"} v${AppInfo.versionName(context)}",
                 style = MaterialTheme.typography.bodyMedium,
@@ -182,11 +187,13 @@ fun SettingsScreen(
             Text("GitHub: github.com/Trozovka", style = MaterialTheme.typography.bodyMedium)
             // The one place the app carries this note.
             Text(
-                "A backup and practice GPS source. Not a certified navigation input; do not make it your only means of fixing the position.",
+                "For personal use and practice only. Not approved equipment and never a back-up for the ship's own. " +
+                    "An independent app, not made by the OpenCPN project.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 12.dp),
             )
+            }
         }
     }
 }
@@ -198,20 +205,24 @@ fun SettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HowToScreen(preferences: AppPreferences, onBack: () -> Unit) {
-    val addresses = remember { com.trozovka.gpsserver.core.network.NetworkInterfaces.listAddresses() }
+    val packageName = LocalContext.current.packageName
+    val usb = !AppPages.isPlayBuild(packageName)  // the Google Play build speaks of Wi-Fi only
+    val addresses = remember { com.trozovka.gpsserver.core.network.NetworkInterfaces.listAddressesFor(packageName) }
     val cards = listOf(
         HowToCard(
             "Your phone as the GPS for OpenCPN",
             listOf(
-                "This phone sends its GPS position to OpenCPN on your laptop, by USB cable or by Wi-Fi. " +
+                "This phone sends its GPS position to OpenCPN on your laptop, " + (if (usb) "by USB cable or by Wi-Fi. " else "by Wi-Fi. ") +
                     "The ship shows on the chart as if a GPS were plugged in. No internet needed.",
-                "Why: a laptop has no GPS of its own. With this, your own laptop becomes a second, independent picture " +
-                    "of where the ship is, and a way to practise chart work with OpenCPN.",
+                "Why: a laptop has no GPS of its own. With this, OpenCPN on your own laptop shows where the phone is, " +
+                    "for practising chart work and for following the voyage off watch.",
+                "It is for personal use only, where the company's rules allow. The phone and the ship's receiver " +
+                    "hear the same satellites, so when the two agree it proves little.",
             ),
         ),
         HowToCard(
             "Join the phone and the laptop",
-            listOf(
+            if (!usb) listOf("The same Wi-Fi for both, or the phone's own hotspot.") else listOf(
                 "USB cable: plug the phone into the laptop. On the phone turn on USB tethering " +
                     "(phone Settings, search \"USB tethering\"). Mobile data can stay off.",
                 "Or Wi-Fi: the same Wi-Fi for both, or the phone's own hotspot.",
@@ -260,7 +271,8 @@ fun HowToScreen(preferences: AppPreferences, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = TealBar, titleContentColor = Color.White, navigationIconContentColor = Color.White),
+                modifier = Modifier.background(BarBrush),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, titleContentColor = Color.White, navigationIconContentColor = Color.White),
                 title = { Text("How to use") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

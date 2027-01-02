@@ -24,7 +24,7 @@
         android:fillColor="#37474F"
         android:pathData="M34,22L62,22A5,5 0 0,1 67,27L67,93A5,5 0 0,1 62,98L34,98A5,5 0 0,1 29,93L29,27A5,5 0 0,1 34,22Z" />
     <path
-        android:fillColor="#00796B"
+        android:fillColor="#0A8EA3"
         android:pathData="M33,29L63,29L63,88L33,88Z" />
     <path
         android:fillColor="#B0BEC5"
@@ -34,7 +34,7 @@
         android:fillColor="#ECEFF1"
         android:pathData="M48,70C46,67 40,60 40,55A8,8 0 1,1 56,55C56,60 50,67 48,70Z" />
     <path
-        android:fillColor="#00796B"
+        android:fillColor="#0A8EA3"
         android:pathData="M45,55A3,3 0 1,0 51,55A3,3 0 1,0 45,55Z" />
 
     <!-- Laptop lid and base -->

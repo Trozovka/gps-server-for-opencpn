@@ -33,6 +33,16 @@ object NetworkInterfaces {
         }
     }
 
+    /**
+     * The Google Play build says nothing about a USB cable yet: such an address still shows there, as "Other".
+     */
+    fun withoutUsbWords(addresses: List<PhoneAddress>): List<PhoneAddress> =
+        sorted(addresses.map { if (it.kind == USB) it.copy(kind = OTHER) else it })
+
+    /** The addresses as this build names them. */
+    fun listAddressesFor(packageName: String): List<PhoneAddress> =
+        listAddresses().let { if (packageName.endsWith(".play")) withoutUsbWords(it) else it }
+
     /** USB cable first (the drawing on the first page), then Wi-Fi, hotspot and anything else. */
     fun sorted(addresses: List<PhoneAddress>): List<PhoneAddress> {
         val order = listOf(USB, WIFI, HOTSPOT, OTHER)

@@ -4,6 +4,16 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +50,12 @@ object AppPages {
     /** The Google Play build is the one whose package name ends in ".play". */
     fun isPlayBuild(packageName: String): Boolean = packageName.endsWith(".play")
 
+    /** The support page (GitHub Sponsors and Ko-fi), one address that never goes stale. */
+    const val SUPPORT_PAGE = "https://captainmunar.com/support/"
+
+    /** Null in the Google Play build, so that build shows no support line (Play payment rules). */
+    fun supportPage(packageName: String): String? = if (isPlayBuild(packageName)) null else SUPPORT_PAGE
+
     /** The pages to try, in order. The first one the phone can open is used. */
     fun updatePages(packageName: String): List<String> =
         if (isPlayBuild(packageName)) {
@@ -66,19 +82,43 @@ private fun openOutside(context: Context, action: String, addresses: List<String
         }.isSuccess
     }
 
+/** The round coloured sign at the left of a row. */
+@Composable
+private fun RowBadge(icon: ImageVector?, badge: Color) {
+    if (icon == null) return
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(end = 14.dp).size(38.dp).clip(CircleShape).background(badge)) {
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+    }
+}
+
+/** A white card (dark at night) for the parts of Settings that are only read. */
+@Composable
+fun SettingsCard(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) { Column(Modifier.padding(16.dp), content = content) }
+}
+
 /** A full-width row in Settings that looks and acts like a button: easy to hit with a thumb. */
 @Composable
-fun SettingsButtonRow(title: String, subtitle: String? = null, onClick: () -> Unit) {
+fun SettingsButtonRow(title: String, subtitle: String? = null, icon: ImageVector? = null, badge: Color = Badge.Cyan, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(12.dp),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
+            RowBadge(icon, badge)
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
                 subtitle?.let {
@@ -92,17 +132,20 @@ fun SettingsButtonRow(title: String, subtitle: String? = null, onClick: () -> Un
 
 /** A full-width on/off row in Settings, in the same style as [SettingsButtonRow]. A tap anywhere on the row switches it. */
 @Composable
-fun SettingsSwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun SettingsSwitchRow(title: String, checked: Boolean, icon: ImageVector? = null, badge: Color = Badge.Cyan, onCheckedChange: (Boolean) -> Unit) {
     Surface(
         onClick = { onCheckedChange(!checked) },
         color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(12.dp),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
+            RowBadge(icon, badge)
             Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             // Day: the "off" switch in grey-blue, so it shows on the pale card in sunlight. Night: as Material draws it.
             Switch(
@@ -123,14 +166,14 @@ fun SettingsSwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean
 fun UpdateAndSuggestRows(appName: String, version: String) {
     val context = LocalContext.current
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SettingsButtonRow("Check for updates", "You have v$version") {
+        SettingsButtonRow("Check for updates", "You have v$version", Icons.Filled.Refresh, Badge.Green) {
             if (openOutside(context, Intent.ACTION_VIEW, AppPages.updatePages(context.packageName))) {
                 Toast.makeText(context, "Opening the app page", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(context, "No browser found", Toast.LENGTH_SHORT).show()
             }
         }
-        SettingsButtonRow("Suggest an improvement", "By email to ${AppPages.SUGGESTION_ADDRESS}") {
+        SettingsButtonRow("Suggest an improvement", "By email to ${AppPages.SUGGESTION_ADDRESS}", Icons.Filled.Email, Badge.Orange) {
             if (openOutside(context, Intent.ACTION_SENDTO, listOf(AppPages.suggestionMail(appName, version)))) {
                 Toast.makeText(context, "Opening your mail app", Toast.LENGTH_SHORT).show()
             } else {

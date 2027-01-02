@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The big round Start and Stop button, like the power button of a VPN app.
- * Stopped: a plain disc (dark at night, white by day) with a teal ring and a teal power sign.
- * Running (both): a filled teal disc, white power sign, a light ring and a slow glow around it.
+ * Stopped: a plain disc (dark at night, white by day) with a cyan ring and a cyan power sign.
+ * Running (both): a filled green disc, white power sign, a light ring and a slow glow around it.
  */
 @Composable
 fun PowerButton(
@@ -50,10 +50,10 @@ fun PowerButton(
 ) {
     val haptic = LocalHapticFeedback.current
     val night = LocalNightScreen.current
-    // Night: Teal and SlateRaised as before. Day: the darker TealBar, readable on white.
+    // The cyan of the app; green while it runs.
     val accent = MaterialTheme.colorScheme.primary
-    val stoppedFill = if (night) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
-    val fill by animateColorAsState(if (running) accent else stoppedFill, label = "fill")
+    val stoppedFill = MaterialTheme.colorScheme.surfaceVariant
+    val fill by animateColorAsState(if (running) RunningGreen else stoppedFill, label = "fill")
     val sign by animateColorAsState(if (running) Color.White else accent, label = "sign")
     val glow = rememberInfiniteTransition(label = "glow")
     val pulse by glow.animateFloat(
@@ -69,7 +69,7 @@ fun PowerButton(
                 Canvas(Modifier.fillMaxSize()) {
                     val base = this.size.minDimension / 2.5f
                     drawCircle(
-                        color = accent.copy(alpha = 0.35f * (1f - pulse)),
+                        color = RunningGreen.copy(alpha = 0.45f * (1f - pulse)),
                         radius = base + (this.size.minDimension / 2f - base) * pulse,
                     )
                 }
@@ -80,7 +80,7 @@ fun PowerButton(
                     .size(size)
                     .clip(CircleShape)
                     .background(fill)
-                    .border(4.dp, if (running) Color.White.copy(alpha = 0.6f) else accent, CircleShape)
+                    .border(4.dp, if (running) Color.White.copy(alpha = 0.7f) else accent, CircleShape)
                     .clickable(
                         enabled = !starting,
                         role = Role.Button,
@@ -120,7 +120,7 @@ fun PowerButton(
             },
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = if (running) accent else MaterialTheme.colorScheme.onSurface,
+            color = if (running) (if (night) Color(0xFF6FDC8C) else Color(0xFF1B7A36)) else MaterialTheme.colorScheme.onSurface,
         )
         Text(
             when {

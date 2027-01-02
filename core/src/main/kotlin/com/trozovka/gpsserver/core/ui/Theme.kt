@@ -6,74 +6,98 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-// Trozovka maritime apps: a light day screen (the default, readable in sunlight) and the calm dark
-// night screen (easy on the eyes on a dark bridge), chosen in Settings.
-// Teal = on / OK / navigation bar. Orange = attention only (alarm, stop, problems).
-val TealBar = Color(0xFF00695C)
-val Teal = Color(0xFF26A69A)
-val Orange = Color(0xFFF4511E)
-val Slate = Color(0xFF263238)
-val SlateRaised = Color(0xFF2E3C43)
+// The look of January 2027: the cyan of the icon with its yellow, white cards on a pale page by day,
+// and a calm dark page at night, chosen in Settings. Green = running / OK. Orange = attention only.
+val Accent = Color(0xFF056B80)
+val AccentNight = Color(0xFF4CCBDD)
+val Sun = Color(0xFFFFC933)
+val Orange = Color(0xFFFF7A50)
+val NightPage = Color(0xFF0F1D26)
+val NightCard = Color(0xFF1B303C)
 val OnDark = Color(0xFFECEFF1)
-val OnDarkMuted = Color(0xFFB0BEC5)
+val OnDarkMuted = Color(0xFFB0C4CE)
 
-// Day screen. Text contrast on white / on the pale teal cards (WCAG ratio):
-// Ink 14.7 / 12.8, InkMuted 5.4 / 4.7, TealBar 6.6 / 5.8, OrangeText 5.6 / 4.9. White on TealBar 6.6.
+// Day screen. Contrast on white / on the pale page (WCAG ratio): Ink 14.7 / 13, InkMuted 6.4 / 5.7, Accent 6.1 / 5.4, OrangeText 5.6 / 5.
 val DayWhite = Color(0xFFFFFFFF)
-val DayRaised = Color(0xFFE6F2F0)
-val Ink = Color(0xFF1B2B2E)
-val InkMuted = Color(0xFF546E7A)
+val DayPage = Color(0xFFEDF6F9)
+val DayTint = Color(0xFFD5EFF4)
+val Ink = Color(0xFF12292F)
+val InkMuted = Color(0xFF48626C)
 val OrangeText = Color(0xFFBF360C)
 
-private val TrozovkaDark = darkColorScheme(
-    primary = Teal,
-    onPrimary = Color.White,
-    secondary = Teal,
-    onSecondary = Color.White,
+/** The bar at the top of every page. White words on it: 4.6 or better on its whole length. */
+val BarBrush = Brush.horizontalGradient(listOf(Color(0xFF04526A), Color(0xFF067A8F)))
+
+/** The round badges beside the rows in Settings; white signs on them. */
+object Badge {
+    val Blue = Color(0xFF1D6BDC)
+    val Green = Color(0xFF1B8043)
+    val Orange = Color(0xFFD0500F)
+    val Violet = Color(0xFF6D48C9)
+    val Amber = Color(0xFFB57A00)
+    val Cyan = Color(0xFF067A8F)
+    val Steps = listOf(Cyan, Blue, Green, Orange, Violet)
+}
+
+/** The filled Start button while the server runs. */
+val RunningGreen = Color(0xFF1E8E3E)
+
+private val NightColours = darkColorScheme(
+    primary = AccentNight,
+    onPrimary = Color(0xFF05232B),
+    primaryContainer = Color(0xFF164556),
+    onPrimaryContainer = OnDark,
+    secondary = AccentNight,
+    onSecondary = Color(0xFF05232B),
     tertiary = Orange,
-    background = Slate,
+    background = NightPage,
     onBackground = OnDark,
-    surface = Slate,
+    surface = NightPage,
     onSurface = OnDark,
-    surfaceVariant = SlateRaised,
+    surfaceVariant = NightCard,
     onSurfaceVariant = OnDarkMuted,
+    surfaceContainerLow = NightCard,
+    surfaceContainer = NightCard,
+    surfaceContainerHigh = NightCard,
+    surfaceContainerHighest = Color(0xFF264250),
     error = Orange,
-    onError = Color.White,
-    outline = Color(0xFF546E7A),
+    onError = Color(0xFF2A0D04),
+    outline = Color(0xFF6E8A97),
+    outlineVariant = Color(0xFF2D4754),
 )
 
-private val TrozovkaDay = lightColorScheme(
-    primary = TealBar,
+private val DayColours = lightColorScheme(
+    primary = Accent,
     onPrimary = Color.White,
-    primaryContainer = DayRaised,
+    primaryContainer = DayTint,
     onPrimaryContainer = Ink,
-    secondary = TealBar,
+    secondary = Accent,
     onSecondary = Color.White,
-    secondaryContainer = DayRaised,
+    secondaryContainer = DayTint,
     onSecondaryContainer = Ink,
     tertiary = OrangeText,
     onTertiary = Color.White,
-    background = DayWhite,
+    background = DayPage,
     onBackground = Ink,
-    surface = DayWhite,
+    surface = DayPage,
     onSurface = Ink,
-    surfaceVariant = DayRaised,
+    surfaceVariant = DayWhite,
     onSurfaceVariant = InkMuted,
-    surfaceTint = TealBar,
-    // Neutral greys instead of the Material purple tints (dialogs, switch track).
+    surfaceTint = Accent,
     surfaceContainerLowest = DayWhite,
-    surfaceContainerLow = Color(0xFFF7F9F9),
-    surfaceContainer = Color(0xFFF4F7F7),
-    surfaceContainerHigh = Color(0xFFF4F7F7),
-    surfaceContainerHighest = Color(0xFFE3E9EA),
+    surfaceContainerLow = DayWhite,
+    surfaceContainer = DayWhite,
+    surfaceContainerHigh = DayWhite,
+    surfaceContainerHighest = Color(0xFFDCEAEE),
     inverseSurface = Ink,
     inverseOnSurface = DayWhite,
     error = OrangeText,
     onError = Color.White,
-    outline = Color(0xFFB0BEC5),
-    outlineVariant = Color(0xFFCFD8DC),
+    outline = Color(0xFF8FA9B3),
+    outlineVariant = Color(0xFFCBDDE3),
 )
 
 /** True on the night (dark) screen. For the few places that differ by more than a colour. */
@@ -82,7 +106,7 @@ val LocalNightScreen = staticCompositionLocalOf { false }
 @Composable
 fun TrozovkaTheme(night: Boolean = false, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalNightScreen provides night) {
-        MaterialTheme(colorScheme = if (night) TrozovkaDark else TrozovkaDay) { TabletFit(content) }
+        MaterialTheme(colorScheme = if (night) NightColours else DayColours) { TabletFit(content) }
     }
 }
 
