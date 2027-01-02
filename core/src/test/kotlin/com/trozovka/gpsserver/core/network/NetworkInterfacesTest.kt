@@ -43,4 +43,13 @@ class NetworkInterfacesTest {
         )
         assertEquals(listOf("192.168.42.129", "10.0.0.5", "172.16.1.1"), sorted.map { it.address })
     }
+
+    @Test
+    fun playBuildShowsTheAddressWithoutTheWordUsb() {
+        val shown = NetworkInterfaces.withoutUsbWords(
+            listOf(PhoneAddress("192.168.42.129", NetworkInterfaces.USB), PhoneAddress("10.0.0.5", NetworkInterfaces.WIFI)),
+        )
+        assertEquals(listOf("10.0.0.5", "192.168.42.129"), shown.map { it.address })
+        assertEquals(listOf(NetworkInterfaces.WIFI, NetworkInterfaces.OTHER), shown.map { it.kind })
+    }
 }

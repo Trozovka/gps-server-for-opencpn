@@ -86,13 +86,13 @@ fun MainScreen(
     val gpsEnabled by GpsServerService.gpsEnabled.collectAsState()
 
     var selectedAddress by remember { mutableStateOf(preferences.boundAddress) }
-    var addresses by remember { mutableStateOf(NetworkInterfaces.listAddresses()) }
+    var addresses by remember { mutableStateOf(NetworkInterfaces.listAddressesFor(context.packageName)) }
 
     // Keep the list current (USB tethering, Wi-Fi, hotspot changes) and never keep an address the phone no longer has.
     LaunchedEffect(Unit) {
         while (true) {
             delay(3000)
-            val now = NetworkInterfaces.listAddresses()
+            val now = NetworkInterfaces.listAddressesFor(context.packageName)
             if (now != addresses) addresses = now
         }
     }

@@ -205,12 +205,14 @@ fun SettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HowToScreen(preferences: AppPreferences, onBack: () -> Unit) {
-    val addresses = remember { com.trozovka.gpsserver.core.network.NetworkInterfaces.listAddresses() }
+    val packageName = LocalContext.current.packageName
+    val usb = !AppPages.isPlayBuild(packageName)  // the Google Play build speaks of Wi-Fi only
+    val addresses = remember { com.trozovka.gpsserver.core.network.NetworkInterfaces.listAddressesFor(packageName) }
     val cards = listOf(
         HowToCard(
             "Your phone as the GPS for OpenCPN",
             listOf(
-                "This phone sends its GPS position to OpenCPN on your laptop, by USB cable or by Wi-Fi. " +
+                "This phone sends its GPS position to OpenCPN on your laptop, " + (if (usb) "by USB cable or by Wi-Fi. " else "by Wi-Fi. ") +
                     "The ship shows on the chart as if a GPS were plugged in. No internet needed.",
                 "Why: a laptop has no GPS of its own. With this, OpenCPN on your own laptop shows where the phone is, " +
                     "for practising chart work and for following the voyage off watch.",
@@ -220,7 +222,7 @@ fun HowToScreen(preferences: AppPreferences, onBack: () -> Unit) {
         ),
         HowToCard(
             "Join the phone and the laptop",
-            listOf(
+            if (!usb) listOf("The same Wi-Fi for both, or the phone's own hotspot.") else listOf(
                 "USB cable: plug the phone into the laptop. On the phone turn on USB tethering " +
                     "(phone Settings, search \"USB tethering\"). Mobile data can stay off.",
                 "Or Wi-Fi: the same Wi-Fi for both, or the phone's own hotspot.",
